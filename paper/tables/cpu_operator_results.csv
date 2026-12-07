@@ -1,0 +1,8 @@
+experiment,operator,seeds,mean_improvement,sd_improvement,mean_retention,interpretation
+synthetic_tensor,factor_interpolation,50,4.7865716e-07,9.7932457e-08,0.629915,stable direct factor baseline
+synthetic_tensor,effective_interpolation,50,3.5436574e-07,8.3100413e-08,0.724986,effective-space rank-truncated crossover
+synthetic_tensor,svd_subspace,50,3.5436574e-07,8.3100413e-08,0.724986,SVD effective-space crossover
+synthetic_tensor,extrapolative,50,-3.3199345e-06,5.7238305e-07,0.0,destructive in this diagnostic
+basis_invariance,factor_interpolation,1000,,0.009176930311,,basis dependent
+basis_invariance,effective_interpolation,1000,,1.518651985e-09,,invariant up to floating point error
+basis_invariance,svd_subspace,1000,,1.518651985e-09,,invariant up to floating point error

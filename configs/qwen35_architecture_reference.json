@@ -1,0 +1,15 @@
+{
+  "model_id": "Qwen/Qwen3.5-2B",
+  "status": "reference_from_official_model_card_pending_runtime_inspection",
+  "parameters": "2B",
+  "hidden_size": 2048,
+  "num_hidden_layers": 24,
+  "token_embedding_size": 248320,
+  "hidden_layout": "6 x (3 x (Gated DeltaNet -> FFN) -> 1 x (Gated Attention -> FFN))",
+  "gated_deltanet": {"linear_attention_heads_v": 16, "linear_attention_heads_qk": 16, "head_dim": 128},
+  "gated_attention": {"query_heads": 8, "key_value_heads": 2, "head_dim": 256, "rope_dim": 64},
+  "ffn_intermediate_size": 6144,
+  "vision_encoder": "excluded from first text-only experiment",
+  "eligible_modules": [],
+  "inspection_command": "PYTHONPATH=. python -m metaevolora.src.models.inspect_qwen Qwen/Qwen3.5-2B"
+}

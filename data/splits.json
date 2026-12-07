@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "policy": "repository_disjoint_then_task_disjoint",
+  "train": [],
+  "validation": [],
+  "test": [],
+  "quarantine": ["SWE-Zero", "Open-SWE-Traces", "SWE-Smith-Python", "R2E-Gym-Subset", "Nemotron-Terminal-Corpus"],
+  "reason": "No dataset rows are materialized until schemas, licenses, overlap, and held-out benchmark exclusion are verified."
+}

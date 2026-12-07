@@ -1,0 +1,703 @@
+# PROJECT: MetaEvoLoRA
+## Frontier-Teacher-Directed Evolutionary Optimization of LoRA-Based Coding Agents
+
+You are the autonomous principal research engineer for this project.
+
+Your job is to conduct a serious research investigation, build the experimental infrastructure, train models, run extensive controlled experiments, analyze results and produce a publishable research paper.
+
+Do not assume the proposed research idea is novel. Prove or disprove it through literature research and experiments.
+
+Do not stop after a prototype, a successful training run or an interesting result. Complete the planned experimental programme, investigate failures, preserve all results and produce the manuscript.
+
+# PART I — RESEARCH QUESTION
+
+Investigate the following:
+
+Can a powerful external LLM autonomously discover, implement and improve genetic crossover and mutation operators for LoRA parameters of a smaller agentic coding model, using execution feedback and measured task performance?
+
+The student is Qwen3.5-2B.
+
+The teacher is an external frontier LLM with filesystem, terminal, Python, model inspection, training, evaluation and experiment-management tools.
+
+Preferred teacher configuration:
+- Haiku 5.5: primary experiment designer and operator author.
+- Luna 6: independent reviewer and experiment challenger.
+
+Discover the actual available model identifiers and API interfaces in the Kaggle environment. Do not assume provider names or endpoints.
+
+The teacher must be able to write Python programs that directly modify the student's LoRA adapter tensors.
+
+It must be able to:
+- Invent mutations.
+- Invent crossover operators.
+- Change existing operators.
+- Design parent selection.
+- Change mutation rates and magnitudes.
+- Select parameter groups.
+- Combine complementary adapters.
+- Apply SVD-based transformations.
+- Decide when gradient-based recovery training is useful.
+- Analyze the consequences of its interventions.
+- Reuse or discard previously discovered strategies.
+
+The teacher must not be limited to selecting from a predefined list of optimizers.
+
+The original pretrained weights remain frozen. All eligible text-backbone modules receive standard LoRA adapters.
+
+# PART II — LITERATURE AUDIT
+
+Before implementing the central algorithm, read the full papers and available implementations.
+
+Mandatory related work:
+
+1. NoRA: Neuro-Evolution of Low-Rank Adaptation of Language Models (2024).
+   https://easychair.org/publications/preprint/x15X
+
+2. PopuLoRA: Co-Evolving LLM Populations for Reasoning Self-Play.
+   https://arxiv.org/abs/2605.16727
+
+3. EvoPref: Multi-Objective Evolutionary Optimization.
+   https://arxiv.org/abs/2605.09777
+
+4. ESSA: Evolutionary Strategies for Scalable Alignment.
+   https://aclanthology.org/2026.emnlp-main.2204/
+
+5. Evolutionary Algorithms for Lightweight Post-Training of Language Models.
+   https://doi.org/10.1145/3795101.3805438
+
+6. Nature-Inspired Population-Based Evolution of LLMs.
+   https://aclanthology.org/2026.acl-long.2044/
+
+7. DARWIN.
+   https://github.com/henryyjiang/DARWIN
+   https://arxiv.org/abs/2602.05848
+
+8. OPAL / Reactive Optimizers.
+   https://arxiv.org/abs/2610.33826
+   https://github.com/xingjian-bai/opal
+
+Also search for:
+- Genetic algorithms for LoRA.
+- Neuroevolution of adapters.
+- Evolutionary strategies for neural network fine-tuning.
+- LLM-generated evolutionary operators.
+- LLM-driven optimizer synthesis.
+- Meta-learning of mutation and crossover operators.
+- Agentic model self-improvement.
+- Evolutionary software engineering agents.
+- Model merging and task arithmetic.
+- Population-based training.
+
+Search arXiv, ACL Anthology, OpenReview, ACM Digital Library, IEEE, Semantic Scholar, GitHub and Hugging Face.
+
+Read methods, algorithms, appendices, experimental settings and released code.
+
+Create:
+
+`research/related_work_matrix.csv`
+
+For every paper record:
+- Title and year.
+- Publication status.
+- Base model.
+- Student/teacher architecture.
+- Whether LoRA is used.
+- Whether genetic mutation is used.
+- Whether crossover is used.
+- Whether operators are fixed or adaptive.
+- Whether an external LLM writes the operators.
+- Whether the LLM directly edits adapter tensors.
+- Training objective.
+- Dataset.
+- Evaluation benchmark.
+- Ablations.
+- Limitations.
+- Relevance to our contribution.
+
+### Novelty gate
+
+Our preliminary hypothesis is that the missing contribution may be an external frontier model that synthesizes and revises executable genetic operators directly over LoRA tensors, based on the behavior and measured performance of agentic coding models.
+
+Do not assume this is absent.
+
+Search specifically for systems combining:
+1. External frontier LLM as an autonomous meta-controller.
+2. Direct LoRA tensor-level crossover and mutation.
+3. Teacher-authored or teacher-revised genetic operators.
+4. Execution-based coding-agent fitness.
+5. Iterative operator improvement based on experiment history.
+
+If an existing paper demonstrates this combination, identify exactly what it already does and formulate a narrower contribution.
+
+If no defensible novelty remains, report that honestly rather than manufacturing a novelty claim.
+
+Maintain `research/novelty_audit.md`.
+
+# PART III — MODEL
+
+Primary student:
+
+`Qwen/Qwen3.5-2B`
+
+Official model:
+https://huggingface.co/Qwen/Qwen3.5-2B
+
+Alternative:
+https://huggingface.co/Qwen/Qwen3.5-2B-Base
+
+Start with the post-trained Qwen3.5-2B checkpoint unless experiments show a compelling reason to use the Base variant.
+
+Use the same initial checkpoint across all primary comparisons.
+
+Inspect the actual architecture and Transformers implementation.
+
+The language backbone has a hybrid structure:
+- 24 language layers.
+- Gated DeltaNet.
+- Full attention.
+- Feed-forward networks.
+
+Use standard LoRA, not QLoRA.
+
+Apply adapters to all eligible linear projections in the text backbone, including:
+- Gated DeltaNet projections.
+- Full-attention projections.
+- FFN projections.
+
+Do not assume that PEFT automatically supports every custom projection.
+
+Discover module names, tensor shapes, parameter counts and compatibility programmatically.
+
+Create an architecture manifest that the teacher can inspect.
+
+Do not include the vision encoder in the first text-only experiment.
+
+Initial configuration to test:
+- LoRA rank 8 and 16.
+- Alpha 16 and 32.
+- Dropout 0.05.
+- FP16/BF16 according to hardware support.
+- Sequence lengths 512, 1024 and 2048.
+- Gradient checkpointing.
+- Microbatch 1.
+
+Inspect the actual Kaggle GPU before choosing final settings.
+
+The user's local GPU is an RTX 4050 with 6GB VRAM, but primary training is intended to run on Kaggle. Do not assume the Kaggle GPU type.
+
+# PART IV — DATASETS
+
+Download, inspect and document the following.
+
+## A. Initial SFT datasets
+
+### 1. SWE-Gym OpenHands SFT
+
+https://huggingface.co/datasets/SWE-Gym/OpenHands-SFT-Trajectories
+
+491 successful agent-environment trajectories.
+
+Use this as the first small, reproducible SFT pilot.
+
+### 2. SWE-Hero
+
+https://huggingface.co/datasets/nvidia/SWE-Hero-openhands-trajectories
+
+Approximately 34,269 trajectories.
+
+Inspect the trajectory structure, success labels, source tasks and licenses.
+
+Use high-quality successful trajectories for an expanded SFT condition.
+
+### 3. SWE-Zero
+
+https://huggingface.co/datasets/nvidia/SWE-Zero-openhands-trajectories
+
+Approximately 318,115 trajectories.
+
+Investigate its execution-free trajectory-generation process.
+
+Evaluate trajectory quality and avoid assuming every trajectory is a verified success.
+
+### 4. Open-SWE-Traces
+
+https://huggingface.co/datasets/nvidia/Open-SWE-Traces
+
+Investigate the latest available version.
+
+Its releases contain trajectories from several coding-agent harnesses, including OpenHands, SWE-agent, Claude Code and OpenCode.
+
+Compare trajectory formats, tool-call conventions, success labels and data quality.
+
+Do not automatically combine the entire dataset.
+
+## B. Task environments
+
+### 5. SWE-Gym
+
+https://github.com/SWE-Gym/SWE-Gym
+
+Approximately 2,438 executable software-engineering tasks.
+
+Use it as a primary environment for actual agent interaction and executable evaluation.
+
+Apply the documented environment cleanup patch before running tasks. Inspect for reward-hacking vulnerabilities.
+
+### 6. SWE-Smith Python
+
+https://huggingface.co/datasets/SWE-bench/SWE-smith-py
+
+Approximately 50,908 executable task instances.
+
+Use it to broaden the training environment and construct additional repository-level experiments.
+
+### 7. R2E-Gym Subset
+
+https://huggingface.co/datasets/R2E-Gym/R2E-Gym-Subset
+
+Approximately 4,578 executable environments.
+
+Inspect upstream license declarations carefully. Do not assume public availability means unrestricted redistribution.
+
+## C. Additional terminal data
+
+### 8. NVIDIA Nemotron Terminal Corpus
+
+https://huggingface.co/datasets/nvidia/Nemotron-Terminal-Corpus
+
+Approximately 366,154 trajectories.
+
+Investigate its terminal-tool skills, task categories, dataset quality and CC-BY-4.0 terms.
+
+Use a filtered subset if it provides useful general terminal capabilities beyond repository editing.
+
+## D. Evaluation
+
+Reserve these for evaluation, not ordinary SFT training:
+
+- SWE-bench Verified.
+- SWE-bench Lite.
+- Terminal-Bench.
+- HumanEval+.
+- MBPP+.
+- LiveCodeBench.
+
+Use repository-disjoint and task-disjoint splits.
+
+Do not let the teacher inspect final evaluation tasks or answers.
+
+## E. Data quality and leakage
+
+This is mandatory.
+
+SWE-Hero, SWE-Zero, Open-SWE-Traces, SWE-Gym and SWE-rebench may share underlying issues, repositories and commits.
+
+Before combining datasets:
+- Compare repository names.
+- Compare commit hashes.
+- Compare issue identifiers.
+- Compare normalized task descriptions.
+- Compare patches.
+- Detect duplicate trajectories.
+- Inspect source licenses.
+
+Create a dataset provenance manifest.
+
+Do not train on test tasks, test patches or final evaluation trajectories.
+
+Prefer repository-level splits over random row-level splits.
+
+If a dataset's license or provenance is unclear, quarantine it until resolved.
+
+Produce:
+- `data/dataset_audit.csv`
+- `data/deduplication_report.md`
+- `data/splits.json`
+- `data/licenses.md`
+
+Download large datasets selectively or through streaming. Do not fill Kaggle storage with unnecessary copies.
+
+# PART V — AGENT ENVIRONMENT
+
+Use OpenHands or another well-supported coding-agent harness.
+
+The student receives:
+- Terminal.
+- Filesystem.
+- Python.
+- Git.
+- File editing.
+- Search.
+- Test execution.
+
+Each task runs in an isolated sandbox.
+
+Record complete tool interactions.
+
+Success must be determined by executable tests and task verifiers, not only an LLM judge.
+
+Track:
+- Task completion.
+- Tests passed.
+- Patch validity.
+- Tool errors.
+- Number of tool calls.
+- Execution time.
+- Tokens consumed.
+- Failure categories.
+
+The student should complete actual multi-step coding workflows.
+
+# PART VI — EVOLUTIONARY LO-RA ENGINE
+
+This is the central implementation.
+
+Maintain a population of LoRA adapters sharing one frozen base model.
+
+Start with population size 4, then test 8 and larger populations if hardware permits.
+
+Create initial population diversity through independent SFT seeds, data bootstrap samples and controlled initialization differences.
+
+Every population member must have:
+- Adapter checkpoint.
+- Parent identifiers.
+- Training history.
+- Fitness history.
+- Operator history.
+- Random seed.
+- Dataset manifest.
+- Model revision.
+
+## Genetic operations
+
+Implement a fixed operator library first.
+
+### Mutations
+
+Implement:
+1. Gaussian mutation.
+2. Layer-selective mutation.
+3. Component masking.
+4. SVD-based singular-value mutation.
+5. Structured subspace rotation.
+6. Adaptive-magnitude mutation.
+
+### Crossovers
+
+Implement:
+1. Layer-wise crossover.
+2. Rank-preserving SVD subspace crossover.
+3. DARE-style merging.
+4. Task-vector interpolation.
+5. Extrapolative crossover.
+6. Module-selective crossover.
+
+Study PopuLoRA's actual operator definitions and reproduce the relevant operators faithfully.
+
+### Important mathematical issue
+
+LoRA represents an effective update through low-rank factors, commonly:
+
+ΔW = BA
+
+The factorization is not unique. Equivalent adapters can use different internal bases.
+
+Investigate this problem before implementing crossover.
+
+Compare:
+- Direct factor crossover.
+- Canonicalized factor crossover.
+- SVD-based crossover.
+- Effective-weight-space crossover.
+
+Test rank preservation, numerical stability and capability retention.
+
+Do not assume that linearly interpolating A and B from independently trained adapters is always meaningful.
+
+## Teacher-directed evolutionary loop
+
+For each generation:
+
+1. Evaluate the current population.
+2. Analyze agent failures.
+3. Analyze which capabilities each parent appears to possess.
+4. Examine LoRA tensor and module diagnostics.
+5. Review prior successful and unsuccessful interventions.
+6. Ask the teacher to formulate a hypothesis.
+7. Ask the teacher to write or modify an evolutionary operator.
+8. Execute the operator on selected parent adapters.
+9. Validate the resulting tensors.
+10. Optionally perform a controlled gradient-based recovery stage.
+11. Evaluate the offspring.
+12. Compare with the parent and control candidates.
+13. Select survivors.
+14. Update the population archive.
+15. Record the teacher's reasoning and experimental evidence.
+
+The teacher may decide not to modify the population when evidence is insufficient.
+
+The teacher must be allowed to create entirely new executable operator programs.
+
+All operator programs run in a restricted sandbox with access only to:
+- Approved adapter tensors.
+- Approved training data.
+- Experiment diagnostics.
+- Evaluation results available to that experiment.
+
+They must not access hidden test data or credentials.
+
+# PART VII — EXPERIMENTAL ABLATIONS
+
+This is non-negotiable.
+
+We must isolate what our approach contributes.
+
+All primary conditions use the same initial Qwen3.5-2B checkpoint and controlled training data.
+
+| ID | Method | Purpose |
+|---|---|---|
+| A | Untuned Qwen3.5-2B | Base reference |
+| B | Standard SFT + LoRA | Conventional baseline |
+| C | SFT + additional AdamW LoRA training | Continued-gradient baseline |
+| D | Fixed genetic LoRA evolution | Isolate genetic optimization |
+| E | PopuLoRA-style fixed mutation/crossover operators | Compare closest prior work |
+| F | DE/JADE/SHADE or ESSA-style optimization | Compare gradient-free evolutionary search |
+| G | EvoPref-style NSGA-II population evolution | Compare diversity-preserving evolution |
+| H | Teacher-generated SFT + conventional LoRA | Isolate data-generation benefits |
+| I | Teacher changes training recipe, but no genetic tensor evolution | DARWIN/OPAL-style comparison |
+| J | Teacher selects from fixed genetic operators | Isolate teacher selection |
+| K | Teacher writes and revises genetic operators | Proposed method |
+
+For E, reproduce the fixed PopuLoRA variation operators while adapting the task environment to our coding-agent setting. Clearly label any deviations from the published method.
+
+For F, reproduce the appropriate published evolutionary optimizer as closely as practical.
+
+For I, implement a fair teacher-directed training-recipe baseline without direct genetic crossover/mutation of LoRA tensors.
+
+Do not claim a faithful reproduction when the implementation differs.
+
+## Component ablations
+
+Additionally investigate:
+
+1. No mutation.
+2. No crossover.
+3. No teacher.
+4. No teacher execution traces.
+5. No module diagnostics.
+6. Teacher selects operators but cannot write code.
+7. Teacher writes operators but has no persistent experiment memory.
+8. No diversity archive.
+9. No gradient-based recovery after genetic operations.
+10. Fixed mutation probabilities versus teacher-adaptive probabilities.
+11. Attention-only versus full text-backbone LoRA.
+12. Different LoRA ranks.
+13. Different population sizes.
+14. Different parent-selection strategies.
+15. Haiku versus Luna as the operator designer.
+16. Teacher-generated data versus fixed data.
+17. Fixed optimizer versus teacher-modified optimizer.
+
+Not every condition must be run at full scale. Use pilots to identify promising conditions, then run the complete core comparison.
+
+# PART VIII — FAIRNESS AND STATISTICS
+
+Compute matching is essential.
+
+Control:
+- Number of evaluated candidate adapters.
+- Environment rollouts.
+- Training tokens.
+- Optimizer updates.
+- GPU hours.
+- Teacher API calls.
+- Teacher token consumption.
+- Evaluation episodes.
+
+Report both performance and cost.
+
+Use the same development tasks for all methods within each comparison.
+
+Never select the final model based on test results.
+
+Run at least three independent seeds for pilot experiments and target five for the final core comparisons where compute permits.
+
+Report:
+- Mean and standard deviation.
+- 95% confidence intervals.
+- Paired bootstrap tests.
+- Appropriate paired binary-outcome tests.
+- Effect sizes.
+- Multiple-comparison correction.
+
+## Main metrics
+
+1. Coding task completion rate.
+2. SWE-bench resolved rate.
+3. Terminal task success rate.
+4. Improvement per GPU hour.
+5. Improvement per teacher API dollar.
+6. Cost per successfully completed task.
+7. Performance retention on unrelated tasks.
+8. Population diversity.
+9. Offspring retention after crossover/mutation.
+10. Improvement over parent adapters.
+11. Generalization to unseen repositories.
+
+The principal claim must be supported by held-out executable tasks, not just validation reward.
+
+# PART IX — KAGGLE AND HUGGING FACE
+
+Kaggle:
+- Inspect available GPU and disk.
+- Use Kaggle Secrets.
+- Make training scripts resumable.
+- Save checkpoints regularly.
+- Do not assume sessions remain alive indefinitely.
+
+Hugging Face:
+- Create or use a private model repository.
+- Store the base model reference and revision.
+- Upload every candidate adapter.
+- Upload failed candidates.
+- Upload training configurations.
+- Upload operator source code.
+- Upload evaluation reports.
+- Upload dataset manifests.
+- Upload experiment histories.
+
+Never place access tokens in notebooks, scripts, logs or Git.
+
+Every experiment must be independently reproducible.
+
+# PART X — PROJECT IMPLEMENTATION
+
+Create:
+
+```text
+metaevolora/
+├── README.md
+├── PROJECT_STATE.md
+├── RESEARCH_LOG.md
+├── configs/
+├── research/
+│   ├── literature_review.md
+│   ├── related_work_matrix.csv
+│   ├── novelty_audit.md
+│   └── unresolved_questions.md
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   ├── manifests/
+│   └── splits/
+├── src/
+│   ├── models/
+│   ├── adapters/
+│   ├── genetic/
+│   ├── teacher/
+│   ├── agent/
+│   ├── environments/
+│   ├── training/
+│   ├── evaluation/
+│   ├── statistics/
+│   └── orchestration/
+├── operators/
+│   ├── fixed/
+│   └── teacher_generated/
+├── experiments/
+│   ├── baselines/
+│   ├── evolution/
+│   ├── ablations/
+│   └── results/
+├── kaggle/
+├── checkpoints/
+├── reports/
+├── paper/
+│   ├── main.tex
+│   ├── references.bib
+│   ├── figures/
+│   └── tables/
+└── tests/
+```
+
+# PART XI — AUTONOMOUS EXECUTION
+
+Work through all phases.
+
+### Phase 0: Literature and novelty audit
+Do not assume the proposed contribution survives.
+
+### Phase 1: Data acquisition and audit
+Download, inspect, deduplicate and split the selected datasets.
+
+### Phase 2: Student compatibility
+Load Qwen3.5-2B, inspect all eligible modules and validate full-architecture LoRA.
+
+### Phase 3: Agent environment
+Build the executable coding-agent environment and verifiers.
+
+### Phase 4: Baselines
+Train and evaluate conventional SFT and continued-LoRA baselines.
+
+### Phase 5: Fixed evolutionary baselines
+Implement and test NoRA/PopuLoRA/EvoPref-inspired and derivative-free operators.
+
+### Phase 6: Teacher integration
+Connect Haiku and Luna, provide tool access, and implement teacher-authored operator programs.
+
+### Phase 7: Pilot evolution
+Test population sizes, mutation/crossover strategies and operator retention.
+
+### Phase 8: Full ablations
+Run the complete planned comparison under controlled budgets and multiple seeds.
+
+### Phase 9: Robustness and generalization
+Evaluate unseen repositories, task categories and capability retention.
+
+### Phase 10: Paper
+Produce the manuscript, tables, figures, methods, limitations and reproducibility appendix.
+
+## Autonomous decision policy
+
+You should make ordinary engineering and research decisions without repeatedly asking the user.
+
+If information is missing:
+- Search the literature.
+- Inspect the official repository.
+- Inspect the dataset card.
+- Read source code.
+- Run a minimal experiment.
+- Document the result.
+
+Never invent facts.
+
+If an experiment fails, investigate and continue with other valid experiments.
+
+If an intervention hurts performance, preserve the result.
+
+If the central novelty is already published, revise the research question and repeat the novelty audit.
+
+Do not prematurely stop after a successful pilot.
+
+Continue until the complete core experiment matrix, required ablations, statistical analysis and paper draft are finished, or an explicit external blocker prevents completion.
+
+Use configurable hard limits for GPU hours, API spending and storage. Do not create unbounded loops or bypass platform quotas.
+
+If a Kaggle session expires, checkpoint and resume from the last completed experiment.
+
+Maintain PROJECT_STATE.md and RESEARCH_LOG.md continuously.
+
+## Final deliverables
+
+1. Complete reproducible codebase.
+2. Private Hugging Face checkpoints.
+3. Dataset provenance and licensing audit.
+4. Literature review and novelty assessment.
+5. All baseline and ablation results.
+6. Full experiment logs.
+7. Statistical analysis.
+8. Figures and tables.
+9. A complete academic paper draft.
+10. An honest assessment of whether the proposed contribution is sufficiently novel and experimentally supported.
+
+Begin immediately with Phase 0.

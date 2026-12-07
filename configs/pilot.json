@@ -1,0 +1,12 @@
+{
+  "model_id": "Qwen/Qwen3.5-2B",
+  "population_sizes": [4, 8],
+  "lora": {"ranks": [8, 16], "alphas": [16, 32], "dropout": 0.05},
+  "sequence_lengths": [512, 1024, 2048],
+  "microbatch": 1,
+  "gradient_checkpointing": true,
+  "seeds": [0, 1, 2],
+  "max_teacher_calls": 100,
+  "max_gpu_hours": 24,
+  "max_storage_gb": 10
+}

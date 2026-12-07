@@ -1,0 +1,10 @@
+{
+  "generated": "2026-12-06",
+  "policy": "record source revision before materialization",
+  "sources": [
+    {"name": "OpenHands-SFT-Trajectories", "url": "https://huggingface.co/datasets/SWE-Gym/OpenHands-SFT-Trajectories", "role": "SFT pilot", "status": "metadata verified"},
+    {"name": "SWE-Hero-openhands-trajectories", "url": "https://huggingface.co/datasets/nvidia/SWE-Hero-openhands-trajectories", "role": "expanded SFT", "status": "metadata verified, overlap audit pending"},
+    {"name": "SWE-Zero-openhands-trajectories", "url": "https://huggingface.co/datasets/nvidia/SWE-Zero-openhands-trajectories", "role": "quarantined until quality audit", "status": "metadata verified"},
+    {"name": "Open-SWE-Traces", "url": "https://huggingface.co/datasets/nvidia/Open-SWE-Traces", "role": "quarantined until overlap audit", "status": "metadata verified"}
+  ]
+}

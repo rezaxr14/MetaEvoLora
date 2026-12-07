@@ -1,0 +1,42 @@
+# Project state
+
+Updated 2026-12-08.
+
+## Completed
+
+- Inspected the requested Qwen3.5-2B architecture from the official model card.
+- Started the literature and novelty audit.
+- Created a dependency-light LoRA evolution engine that runs on CPU.
+- Added synthetic smoke tests for factor-space, effective-weight-space, SVD, mutation, crossover, validation, and archive metadata.
+- Added NSGA-II-style Pareto and crowding selection, paired bootstrap confidence intervals, and a JSONL provenance fingerprint audit.
+- Added a resumable synthetic population runner with checkpointed generation events and a provenance manifest.
+- Added a named fixed mutation/crossover catalog and explicit compute-budget accounting for fair ablations.
+- Added bounded subprocess verification, patch syntax checks, timeout handling, and structured rollout traces.
+- Added a provider-neutral teacher controller with persistent proposal memory, prompt construction, and sandbox validation.
+- Ran a 50-seed synthetic tensor-space benchmark across all 12 fixed operators and generated an aggregate report.
+- Ran a 1,000-seed LoRA basis-invariance experiment comparing direct factor, effective-weight, and SVD crossover.
+- Generated publication figures for fixed-operator improvement and crossover basis sensitivity.
+- Consolidated the CPU findings into the LaTeX manuscript and a machine-readable results table.
+- Added IMPLEMENTATION_PLAN.md, CODEX_HANDOFF.md, the original project brief, self-contained tests, and a compiled PDF paper for handoff.
+- Checkpoints now persist full adapter factors and RNG metadata, and a Markdown report generator summarizes pilot runs.
+- Recorded the current environment. No CUDA device is visible and Torch, Transformers, PEFT, Accelerate, and Datasets are not installed.
+- Added a credential-safe Kaggle preflight collector for runtime versions, GPU/CUDA, and disk availability; added Kaggle run instructions.
+- Corrected provenance-audit behavior for missing fields and case-sensitive patches; field-level duplicate counts are now reported.
+- Added EGPO to related work and narrowed the provisional novelty boundary to external teacher-authored operator revision and coding-agent execution fitness.
+- Rechecked current Hugging Face dataset cards and recorded schemas, source lineages, row counts, and storage constraints for the four trajectory corpora. Materialized-row inspection, immutable revisions, and leakage checks remain pending.
+
+## In progress
+
+- Verify the full text-backbone module inventory programmatically when Transformers and the checkpoint are available.
+- Audit dataset schemas, provenance, licenses, and repository-disjoint splits.
+- Connect the optional CPU Torch and Transformers stack if it can be installed without CUDA packages.
+- Run the new preflight first when Kaggle becomes available, then pin packages to its preinstalled CUDA/PyTorch image.
+- Materialize only the small SFT pilot after schema and overlap checks.
+- Implement the agent harness and controlled evaluation runner.
+
+## Blockers and assumptions
+
+- No GPU or model weights are present in this CPU workspace, so no claim about training quality or coding-task performance is made here.
+- The current operator implementation is a research baseline. It does not claim faithful reproduction of PopuLoRA, EvoPref, or any other paper until their full methods and code are checked.
+- Teacher API identifiers and endpoints are intentionally unresolved until the execution environment exposes them.
+

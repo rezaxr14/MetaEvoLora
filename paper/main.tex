@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\title{MetaEvoLoRA: Teacher-Directed Evolution of LoRA Operators for Coding Agents}
+\author{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+This manuscript studies whether an external language model can discover and revise executable genetic operators over LoRA tensors using coding-agent fitness. The current draft reports CPU tensor-space diagnostics and separates them from pending model-capability experiments.
+\end{abstract}
+\section{Introduction}
+The research question is whether an external language model can discover and revise executable genetic operators over LoRA tensors using coding-agent fitness.
+\section{Related Work}
+See \texttt{research/literature\_review.md} and the related-work matrix.
+\section{Methods}
+The planned study compares conventional SFT, fixed evolutionary operators, teacher selection, and teacher-authored operator revision under matched budgets. Each LoRA module uses factors $A\in\mathbb{R}^{r\times d_{in}}$ and $B\in\mathbb{R}^{d_{out}\times r}$ with effective update $BA$. Operators are validated for shape, finiteness, and rank preservation before evaluation. Executable task verifiers record pass/fail status, timeout, duration, output, and patch validity. Teacher proposals are persisted and validated in a restricted operator sandbox.
+\subsection{Controlled CPU diagnostics}
+Before model training, we test tensor-space properties on synthetic low-rank targets. The fixed catalog contains six mutations and six crossovers. We evaluate 50 seeds for operator retention and target-distance improvement. A separate 1,000-seed experiment applies equivalent orthogonal reparameterizations to parent factors and measures the effective offspring difference.
+\section{Results}
+The synthetic diagnostic does not measure language-model capability. Effective-weight interpolation and SVD crossover were invariant to equivalent factor reparameterizations up to floating-point error, with mean effective differences of $1.52\times10^{-9}$. Direct factor interpolation had mean difference $9.18\times10^{-3}$. In the target-distance diagnostic, extrapolative crossover had negative mean improvement and zero mean retention under the recorded criterion. These results motivate canonicalized or effective-weight operators for the model experiments.
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/basis_sensitivity.png}
+\caption{Effective offspring difference after equivalent LoRA basis changes.}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/operator_improvement.png}
+\caption{Fixed-operator synthetic target-distance diagnostic.}
+\end{figure}
+\section{Limitations}
+The current results use synthetic tensor targets. They provide no evidence about coding-agent success, model quality, or teacher usefulness. Full Qwen3.5-2B training, dataset leakage checks, agent rollouts, and teacher API comparisons remain pending until a compatible model runtime and execution environment are available.
+\end{document}

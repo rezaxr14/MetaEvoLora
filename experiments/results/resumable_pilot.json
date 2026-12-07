@@ -1,0 +1,245 @@
+{
+  "config": {
+    "generations": 3,
+    "population_size": 4,
+    "seed": 1
+  },
+  "events": [
+    {
+      "generation": 0,
+      "survivor_seeds": [
+        3,
+        4
+      ],
+      "operators": [
+        "effective_interpolation",
+        "effective_interpolation"
+      ],
+      "best_score": 0.009332835674285889
+    },
+    {
+      "generation": 1,
+      "survivor_seeds": [
+        2,
+        3
+      ],
+      "operators": [
+        "adaptive_magnitude",
+        "effective_interpolation"
+      ],
+      "best_score": 0.009332836605608463
+    },
+    {
+      "generation": 2,
+      "survivor_seeds": [
+        2,
+        1002
+      ],
+      "operators": [
+        "effective_interpolation",
+        "effective_interpolation"
+      ],
+      "best_score": 0.009332836605608463
+    }
+  ],
+  "scores": [
+    0.009332835674285889,
+    0.009332836605608463,
+    0.009332836605608463
+  ],
+  "archive_records": [
+    {
+      "seed": 1,
+      "generation": 0,
+      "fitness": {
+        "synthetic_score": 0.00591546343639493,
+        "stability": 0.9941193234904784
+      },
+      "metadata": {},
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 2,
+      "generation": 0,
+      "fitness": {
+        "synthetic_score": 0.006900025065988302,
+        "stability": 0.9931472590185544
+      },
+      "metadata": {},
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 3,
+      "generation": 0,
+      "fitness": {
+        "synthetic_score": 0.009332835674285889,
+        "stability": 0.9907534607570246
+      },
+      "metadata": {},
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 4,
+      "generation": 0,
+      "fitness": {
+        "synthetic_score": 0.007692757528275251,
+        "stability": 0.9923659692194826
+      },
+      "metadata": {},
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 3,
+      "generation": 1,
+      "fitness": {
+        "synthetic_score": 0.009332835674285889,
+        "stability": 0.9907534607570246
+      },
+      "metadata": {},
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 4,
+      "generation": 1,
+      "fitness": {
+        "synthetic_score": 0.007692757528275251,
+        "stability": 0.9923659692194826
+      },
+      "metadata": {},
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 1,
+      "generation": 1,
+      "fitness": {
+        "synthetic_score": 0.005973850376904011,
+        "stability": 0.9940616245892815
+      },
+      "metadata": {
+        "operator": "effective_interpolation",
+        "parents": [
+          3,
+          4
+        ],
+        "mix": 0.5
+      },
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 2,
+      "generation": 1,
+      "fitness": {
+        "synthetic_score": 0.009332836605608463,
+        "stability": 0.9907534598428455
+      },
+      "metadata": {
+        "operator": "effective_interpolation",
+        "parents": [
+          3,
+          3
+        ],
+        "mix": 0.5
+      },
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 2,
+      "generation": 2,
+      "fitness": {
+        "synthetic_score": 0.009332836605608463,
+        "stability": 0.9907534598428455
+      },
+      "metadata": {
+        "operator": "effective_interpolation",
+        "parents": [
+          3,
+          3
+        ],
+        "mix": 0.5
+      },
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 3,
+      "generation": 2,
+      "fitness": {
+        "synthetic_score": 0.009332835674285889,
+        "stability": 0.9907534607570246
+      },
+      "metadata": {},
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 1001,
+      "generation": 2,
+      "fitness": {
+        "synthetic_score": 0.009321045130491257,
+        "stability": 0.9907650344006389
+      },
+      "metadata": {
+        "operator": "adaptive_magnitude",
+        "parents": [
+          3,
+          3
+        ],
+        "mix": 0.5,
+        "parent": 2,
+        "sigma": 0.01
+      },
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    },
+    {
+      "seed": 1002,
+      "generation": 2,
+      "fitness": {
+        "synthetic_score": 0.009332836605608463,
+        "stability": 0.9907534598428455
+      },
+      "metadata": {
+        "operator": "effective_interpolation",
+        "parents": [
+          2,
+          2
+        ],
+        "mix": 0.5
+      },
+      "modules": [
+        "layers.0.attn.q_proj",
+        "layers.0.ffn.up_proj"
+      ]
+    }
+  ]
+}

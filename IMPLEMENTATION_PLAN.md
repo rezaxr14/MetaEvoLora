@@ -1,0 +1,92 @@
+# MetaEvoLoRA implementation plan
+
+This plan is the handoff for the next Codex session. The current repository contains a CPU research core and synthetic diagnostics. The next work must move from tensor-space validation to real Qwen3.5-2B adapter training and executable coding-agent evaluation.
+
+## 1. Reproduce the current state
+
+From the directory containing `metaevolora/`:
+
+```bash
+PYTHONPATH=. python -m unittest discover -s metaevolora/tests -v
+PYTHONPATH=. python -m metaevolora.src.orchestration.operator_benchmark --seeds 50 --output metaevolora/experiments/results/operator_benchmark.csv
+PYTHONPATH=. python -m metaevolora.src.orchestration.basis_invariance --seeds 1000 --output metaevolora/experiments/results/basis_invariance.csv
+cd metaevolora/paper && tectonic -X compile main.tex
+```
+
+The CPU path requires NumPy and Matplotlib. The project does not require a GPU for these checks.
+
+## 2. Establish the GPU runtime
+
+1. Inspect the actual Kaggle GPU, VRAM, disk, CUDA, Python, Torch, Transformers, PEFT, Accelerate, and Datasets versions.
+   - Run `src/kaggle_preflight.py` first and preserve its output under `/kaggle/working`; it does not access credentials.
+2. Install a matching CPU or CUDA Torch wheel. Avoid the default PyPI Torch package when it pulls unnecessary CUDA runtimes.
+3. Install `transformers`, `peft`, `accelerate`, `datasets`, and `huggingface_hub`.
+4. Run `src/models/inspect_qwen.py Qwen/Qwen3.5-2B` and save the resulting manifest.
+5. Record the exact model revision, package versions, hardware, and environment variables in a new run manifest.
+
+## 3. Validate Qwen3.5 LoRA compatibility
+
+1. Load the post-trained `Qwen/Qwen3.5-2B` checkpoint first.
+2. Enumerate every eligible linear projection in the text backbone.
+3. Test PEFT LoRA injection on Gated DeltaNet, gated attention, and FFN projections.
+4. Verify trainable parameter counts, factor shapes, forward pass, backward pass, checkpoint save/load, and merge/unmerge behavior.
+5. Exclude the vision encoder from the first text-only experiment.
+6. Preserve a compatibility patch if PEFT does not handle custom projections.
+
+## 4. Audit and materialize data
+
+1. Materialize only the 491-row OpenHands SFT pilot first.
+2. Inspect a small materialized sample and pin exact revisions for OpenHands SFT, SWE-Hero, SWE-Zero, and Open-SWE-Traces. Their current card-level schemas and headline license/provenance notes are recorded in `data/dataset_audit.csv`; this is not a substitute for inspecting actual rows.
+3. Inspect schemas and licenses for SWE-Gym, SWE-Smith, R2E-Gym, and Nemotron Terminal Corpus.
+4. Run repository, commit, issue, task-text, patch, and trajectory duplicate checks before combining data.
+5. Build repository-disjoint train, validation, and test splits.
+6. Exclude all held-out benchmark tasks, patches, and trajectories from training.
+7. Store exact dataset revisions and hashes in `data/manifests/`.
+
+## 5. Build the agent evaluator
+
+1. Select OpenHands or another reproducible harness.
+2. Create isolated worktrees or containers per task.
+3. Record every prompt, tool call, output, error, duration, token count, and patch.
+4. Use executable tests and verifiers as the primary success signal.
+5. Integrate `src/evaluation/verifier.py` and `src/agent/trace.py`.
+6. Add cleanup and reward-hacking checks before large runs.
+
+## 6. Run controlled baselines
+
+Run at least three seeds for pilots and target five seeds for the core comparison. Keep candidate adapters, rollouts, tokens, optimizer updates, GPU hours, teacher calls, teacher tokens, and evaluation episodes matched with `ExperimentBudget`.
+
+Required order:
+
+1. Untuned base model.
+2. Standard SFT plus LoRA.
+3. Continued AdamW LoRA.
+4. Fixed genetic LoRA.
+5. PopuLoRA-style fixed operators.
+6. DE/JADE/SHADE or ESSA-style search.
+7. EvoPref-style NSGA-II.
+8. Teacher-generated SFT only.
+9. Teacher-modified training recipe only.
+10. Teacher selects fixed operators.
+11. Teacher writes and revises operators.
+
+## 7. Integrate teacher APIs
+
+1. Discover available model identifiers and tool APIs inside the target environment.
+2. Implement a responder for `TeacherController` without changing its memory or validation contract.
+3. Give the teacher only approved tensors, diagnostics, training data, and released experiment results.
+4. Persist every proposal, source program, validation result, and outcome.
+5. Enforce API-call, token, storage, and GPU-hour budgets.
+
+## 8. Analyze and write
+
+1. Compute mean, standard deviation, confidence intervals, paired bootstrap tests, binary paired tests, effect sizes, and corrected multiple comparisons.
+2. Report performance and cost together.
+3. Include failed operators and negative results.
+4. Update the novelty audit if a newly found paper overlaps the proposed contribution.
+5. Replace synthetic results in `paper/main.tex` only after real held-out executable-task results exist.
+
+## Current stopping condition
+
+The project is ready for a GPU-backed Codex session to begin Phase 2. The current CPU results establish the LoRA factorization issue and validate the operator machinery. They do not support claims about coding-agent success or teacher benefit.
+

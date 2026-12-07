@@ -1,0 +1,9 @@
+# Literature review
+
+NoRA establishes that populations of LoRA adapters can be selected, crossed, and mutated, with reported gains on small creative-writing tasks. PopuLoRA extends same-rank LoRA weight-space evolution to co-evolving teacher and student populations with programmatic rewards. EvoPref applies NSGA-II and archive diversity to LoRA alignment objectives. Nature-Inspired Population-Based Evolution generalizes crossover, mutation, selection, and succession to populations of full model weights. These works establish that adapter or model populations and direct weight-space variation are credible baselines.
+
+DARWIN and OPAL establish a separate line of work in which a language-model agent proposes or rewrites executable training code. Language Model Crossover shows that LLMs can act as variation operators over textual and program genotypes. The current novelty hypothesis lies at their intersection, with the teacher editing executable operators over LoRA tensors and using coding-agent execution outcomes to revise them over time.
+
+A newly checked OpenReview submission, *Weight-Space Teleportation: Discovering LLM Reasoning via Bilevel Evolution* (EGPO), is a close hybrid baseline: fixed Differential Evolution mutates LoRA singular values while GRPO refines candidates, evaluated on math reasoning. It does not appear to use an external LLM to author operators or coding-agent task execution, so it does not erase the proposed distinction. Its under-review status, anonymity, and unverified code mean its empirical claims and implementation still need independent reproduction.
+
+The audit must still verify full methods, appendices, and released code for ESSA, the lightweight post-training paper, EGPO, the latest dataset cards, and any work indexed after the initial search. The matrix marks unverified fields explicitly rather than inferring them.

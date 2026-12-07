@@ -1,0 +1,39 @@
+# Research log
+
+## 2026-12-05
+
+- Read the project brief and began with the mandated novelty gate.
+- Searched the listed papers and adjacent work. No source found in the initial search demonstrates the complete combination of an external frontier LLM that writes and revises executable LoRA tensor operators, coding-agent execution fitness, and persistent iterative operator improvement.
+- Found close prior art. NoRA evolves LoRA populations with fixed customized crossover and mutation on creative-writing tasks. PopuLoRA uses fixed same-rank LoRA mutations and crossovers in self-play with verifiable rewards. EvoPref uses NSGA-II and an archive over LoRA adapters for multi-objective alignment. DARWIN and OPAL show agent-authored or agent-rewritten executable optimization code, but the retrieved descriptions do not establish direct LoRA tensor evolution for coding agents.
+- Official Qwen3.5-2B model metadata reports a 2B multimodal model, 24 language layers, hidden size 2048, a hybrid Gated DeltaNet and gated-attention layout, and FFN intermediate size 6144.
+- Environment inspection found no NVIDIA GPU and no Torch, Transformers, PEFT, Accelerate, or Datasets installation. The CPU engine is therefore the first runnable milestone.
+
+
+- Added Pareto/crowding population selection, bootstrap confidence intervals, and a JSONL deduplication fingerprint tool.
+- Attempted to install the optional model stack. The default PyPI Torch package pulled large CUDA dependencies and exhausted the installer transaction. The README now documents the CPU-only Torch index command.
+
+- Fixed checkpoint resume to restore full population tensors instead of regenerating parents. Added a report generator with bootstrap intervals and generation-level operator summaries.
+
+- Added the fixed operator catalog and budget accounting needed to compare teacher-authored operators against controlled baselines.
+
+- Added the execution-feedback layer. Verifiers now record pass/fail, timeout, duration, output, patch validity, and structured rollout events.
+
+- Added provider-neutral teacher control. Proposals are persisted as JSONL records and validated against approved adapter factors before they can enter an experiment.
+
+- Ran 50 seeds across the fixed operator catalog. Effective-space interpolation and factor interpolation were stable in this synthetic diagnostic, while extrapolative crossover was the most destructive. These results are operator diagnostics only and are not model capability evidence.
+
+- The 1,000-seed basis test found mean effective offspring differences of about 9.18e-3 for direct factor interpolation and about 1.52e-9 for effective-weight and SVD crossover after equivalent orthogonal reparameterizations.
+
+- Generated PNG figures from the benchmark CSVs for inclusion in the manuscript.
+
+- Consolidated the synthetic findings into paper/main.tex and paper/tables/cpu_operator_results.csv with explicit limitations.
+
+- Prepared a self-contained Codex handoff with implementation plan, current state, original brief, tests, figures, results, and compiled paper.
+
+## 2026-12-08
+
+- Added a Kaggle runtime preflight collector for package/CUDA/GPU/disk manifests. It records only the presence of Kaggle runtime markers and does not read secret values.
+- Hardened JSONL provenance fingerprints: missing metadata no longer creates false duplicate collisions, patch case is preserved, and the report now includes field-level duplicate counts.
+- Added an explicit Kaggle run-preparation note describing preflight capture before package changes and safe credential handling.
+- Expanded the literature audit with EGPO, an under-review bilevel LoRA evolution submission using fixed SVD-stratified Differential Evolution plus GRPO on math reasoning. This narrows novelty claims to teacher-authored operator revision and coding-agent execution fitness; its methods and code still need independent verification.
+- Rechecked current Hugging Face cards: documented the top-level schemas and lineage for the 491-row OpenHands pilot, 34,269-row SWE-Hero, 318,115-row SWE-Zero, and Open-SWE-Traces. The latter's card/page counts differ (489k for the named v2.0 configuration vs. 1,138,945 total rows) and the full corpus is 97.9 GB; SWE-Zero is 12.2 GB, above the current storage cap. Both require selective streaming, and source/task overlap remains a hard gate.

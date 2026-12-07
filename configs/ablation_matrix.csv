@@ -1,0 +1,12 @@
+id,method,purpose
+A,untuned_qwen35_2b,base reference
+B,sft_lora,conventional baseline
+C,sft_plus_adamw,continued gradient baseline
+D,fixed_genetic_lora,isolate genetic optimization
+E,populora_style,fixed closest prior work
+F,derivative_free_es,compare ES family
+G,evopref_nsga2,compare diversity preserving evolution
+H,teacher_generated_sft,isolate data generation
+I,teacher_recipe_only,no tensor evolution
+J,teacher_selects_fixed,teacher selection only
+K,teacher_writes_revises,proposed method

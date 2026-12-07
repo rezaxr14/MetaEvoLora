@@ -1,0 +1,203 @@
+"""Dependency-light LoRA tensor operators.
+
+The representation uses per-module factors A with shape (rank, in_features)
+and B with shape (out_features, rank), so the effective update is B @ A.
+NumPy is sufficient for CPU smoke tests. A Torch adapter can be added around
+the same pure array operations when the model environment is available.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Dict, Iterable, Mapping, MutableMapping, Optional, Sequence, Tuple
+
+import numpy as np
+
+
+Array = np.ndarray
+Factors = Tuple[Array, Array]
+
+
+@dataclass(frozen=True)
+class AdapterSpec:
+    rank: int
+    alpha: float
+    dropout: float = 0.05
+
+
+@dataclass
+class Adapter:
+    factors: Dict[str, Factors]
+    spec: AdapterSpec
+    seed: int
+    metadata: Dict[str, object] = field(default_factory=dict)
+
+    def clone(self, *, seed: Optional[int] = None) -> "Adapter":
+        return Adapter(
+            {name: (a.copy(), b.copy()) for name, (a, b) in self.factors.items()},
+            self.spec,
+            self.seed if seed is None else seed,
+            dict(self.metadata),
+        )
+
+    def effective(self, name: str) -> Array:
+        a, b = self.factors[name]
+        return b @ a
+
+
+def validate_adapter(adapter: Adapter, *, atol: float = 1e-6) -> None:
+    if not adapter.factors:
+        raise ValueError("adapter has no modules")
+    rank = adapter.spec.rank
+    if rank <= 0:
+        raise ValueError("rank must be positive")
+    for name, (a, b) in adapter.factors.items():
+        if a.ndim != 2 or b.ndim != 2:
+            raise ValueError(f"{name}: factors must be matrices")
+        if a.shape[0] != rank or b.shape[1] != rank:
+            raise ValueError(f"{name}: factor rank does not match spec")
+        if not np.isfinite(a).all() or not np.isfinite(b).all():
+            raise ValueError(f"{name}: non-finite tensor value")
+        if adapter.spec.dropout < 0 or adapter.spec.dropout >= 1:
+            raise ValueError("dropout must be in [0, 1)")
+
+
+def random_adapter(module_shapes: Mapping[str, Tuple[int, int]], spec: AdapterSpec, seed: int) -> Adapter:
+    rng = np.random.default_rng(seed)
+    factors = {
+        name: (
+            rng.normal(0.0, 0.02, size=(spec.rank, in_dim)).astype(np.float32),
+            rng.normal(0.0, 0.02, size=(out_dim, spec.rank)).astype(np.float32),
+        )
+        for name, (out_dim, in_dim) in module_shapes.items()
+    }
+    adapter = Adapter(factors, spec, seed)
+    validate_adapter(adapter)
+    return adapter
+
+
+def _module_subset(names: Iterable[str], fraction: float, rng: np.random.Generator) -> set[str]:
+    names = list(names)
+    count = max(1, int(round(len(names) * fraction)))
+    return set(rng.choice(names, size=min(count, len(names)), replace=False).tolist())
+
+
+def _from_effective(effective: Array, rank: int) -> Factors:
+    u, singular, vt = np.linalg.svd(effective, full_matrices=False)
+    rank = min(rank, len(singular))
+    root = np.sqrt(np.maximum(singular[:rank], 0.0))
+    b = (u[:, :rank] * root[None, :]).astype(np.float32)
+    a = (root[:, None] * vt[:rank, :]).astype(np.float32)
+    return a, b
+
+
+def _canonical_factors(a: Array, b: Array) -> Factors:
+    return _from_effective(b @ a, a.shape[0])
+
+
+def mutate(
+    parent: Adapter,
+    kind: str,
+    *,
+    sigma: float = 0.01,
+    fraction: float = 0.33,
+    seed: int = 0,
+) -> Adapter:
+    """Apply one fixed mutation operator and preserve LoRA rank."""
+    validate_adapter(parent)
+    rng = np.random.default_rng(seed)
+    child = parent.clone(seed=seed)
+    selected = _module_subset(parent.factors, fraction, rng)
+    for name, (a, b) in parent.factors.items():
+        ca, cb = child.factors[name]
+        if kind == "gaussian":
+            ca += rng.normal(0, sigma, ca.shape).astype(np.float32)
+            cb += rng.normal(0, sigma, cb.shape).astype(np.float32)
+        elif kind == "layer_selective":
+            if name in selected:
+                ca += rng.normal(0, sigma, ca.shape).astype(np.float32)
+                cb += rng.normal(0, sigma, cb.shape).astype(np.float32)
+        elif kind == "component_masking":
+            effective = parent.effective(name)
+            u, s, vt = np.linalg.svd(effective, full_matrices=False)
+            keep = rng.random(len(s)) > fraction
+            masked = (u * (s * keep)[None, :]) @ vt
+            ca[:], cb[:] = _from_effective(masked, parent.spec.rank)
+        elif kind == "svd_singular_value":
+            effective = parent.effective(name)
+            u, s, vt = np.linalg.svd(effective, full_matrices=False)
+            s *= np.exp(rng.normal(0, sigma, s.shape))
+            ca[:], cb[:] = _from_effective((u * s[None, :]) @ vt, parent.spec.rank)
+        elif kind == "subspace_rotation":
+            ca[:] = ca + rng.normal(0, sigma, ca.shape).astype(np.float32)
+            cb[:] = cb + rng.normal(0, sigma, cb.shape).astype(np.float32)
+            ca[:], cb[:] = _canonical_factors(ca, cb)
+        elif kind == "adaptive_magnitude":
+            scale = sigma * (np.linalg.norm(np.concatenate([a.ravel(), b.ravel()])) + 1e-8)
+            ca += rng.normal(0, scale / np.sqrt(ca.size), ca.shape).astype(np.float32)
+            cb += rng.normal(0, scale / np.sqrt(cb.size), cb.shape).astype(np.float32)
+        else:
+            raise ValueError(f"unknown mutation kind: {kind}")
+    child.metadata.update({"operator": kind, "parent": parent.seed, "sigma": sigma})
+    validate_adapter(child)
+    return child
+
+
+def crossover(
+    left: Adapter,
+    right: Adapter,
+    kind: str,
+    *,
+    mix: float = 0.5,
+    seed: int = 0,
+) -> Adapter:
+    """Combine two same-spec adapters in factor or effective-weight space."""
+    validate_adapter(left)
+    validate_adapter(right)
+    if left.spec != right.spec or left.factors.keys() != right.factors.keys():
+        raise ValueError("parents must have matching specs and modules")
+    if not 0 <= mix <= 1:
+        raise ValueError("mix must be in [0, 1]")
+    rng = np.random.default_rng(seed)
+    child = left.clone(seed=seed)
+    for name, (la, lb) in left.factors.items():
+        ra, rb = right.factors[name]
+        if kind == "factor_interpolation":
+            child.factors[name] = (mix * la + (1 - mix) * ra, mix * lb + (1 - mix) * rb)
+        elif kind == "module_selective":
+            child.factors[name] = (la.copy(), lb.copy()) if rng.random() < mix else (ra.copy(), rb.copy())
+        elif kind == "effective_interpolation":
+            child.factors[name] = _from_effective(mix * (lb @ la) + (1 - mix) * (rb @ ra), left.spec.rank)
+        elif kind == "svd_subspace":
+            effective = mix * (lb @ la) + (1 - mix) * (rb @ ra)
+            child.factors[name] = _from_effective(effective, left.spec.rank)
+        elif kind == "dare_merge":
+            mask_a = rng.random(la.shape) > 0.5
+            mask_b = rng.random(lb.shape) > 0.5
+            child.factors[name] = (np.where(mask_a, la, ra), np.where(mask_b, lb, rb))
+        elif kind == "extrapolative":
+            child.factors[name] = (la + mix * (la - ra), lb + mix * (lb - rb))
+        else:
+            raise ValueError(f"unknown crossover kind: {kind}")
+    child.metadata.update({"operator": kind, "parents": [left.seed, right.seed], "mix": mix})
+    validate_adapter(child)
+    return child
+
+
+@dataclass
+class AdapterArchive:
+    records: list[dict] = field(default_factory=list)
+
+    def add(self, adapter: Adapter, fitness: Mapping[str, float], generation: int) -> None:
+        validate_adapter(adapter)
+        self.records.append({
+            "seed": adapter.seed,
+            "generation": generation,
+            "fitness": dict(fitness),
+            "metadata": dict(adapter.metadata),
+            "modules": sorted(adapter.factors),
+        })
+
+    def best(self, metric: str) -> Optional[dict]:
+        eligible = [r for r in self.records if metric in r["fitness"]]
+        return max(eligible, key=lambda r: r["fitness"][metric]) if eligible else None

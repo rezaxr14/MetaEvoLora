@@ -1,0 +1,9 @@
+# Install in the GPU environment for model and dataset experiments.
+torch
+transformers
+peft
+accelerate
+datasets
+huggingface_hub
+scipy
+pandas
