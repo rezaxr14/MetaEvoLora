@@ -353,6 +353,16 @@ class RunBudgetLedger:
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary_name, self.path)
+            # The file sync makes the new ledger contents durable; syncing its
+            # directory makes the atomic rename durable across a host crash.
+            directory_fd = os.open(
+                self.path.parent,
+                os.O_RDONLY | getattr(os, "O_DIRECTORY", 0),
+            )
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
         except BaseException:
             try:
                 os.unlink(temporary_name)

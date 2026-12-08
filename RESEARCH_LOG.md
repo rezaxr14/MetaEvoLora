@@ -97,3 +97,4 @@
 - Hardened accounting-file placement: ledger creation for a task now requires protected workspace/harness roots and rejects a ledger or trace stored beneath either, while `evaluate_task` also rejects trace paths inside those mounts even without the run ledger.
 - Added pre-execution factor validation in `TeacherController` so an operator runner receives only non-empty finite floating-point matrices with matching A/B and shared module ranks.
 - The controller validation change received Python syntax compilation and `git diff --check`; no tests were run.
+- Improved run-ledger crash durability: after writing and syncing the temporary JSON file, atomic replacement now also fsyncs the containing directory so the rename is durable on filesystems that support directory fsync. This change received syntax compilation and `git diff --check` only; runtime tests were not run.
