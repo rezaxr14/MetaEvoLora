@@ -7,10 +7,11 @@
     "python paper/generate_figures.py",
     "cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex (run BibTeX and LaTeX again to resolve references)",
     "PYTHONPATH=. python -m src.models.inspect_qwen --local-default --output experiments/results/qwen_architecture_manifest_default.json (optional CPU Torch/Transformers/Accelerate stack)",
+    "PYTHONPATH=. python -m src.models.inspect_qwen Qwen/Qwen3.5-2B --revision \"${QWEN35_MODEL_REVISION}\" --output experiments/results/qwen_architecture_manifest.json (full pinned checkpoint commit required; remote code disabled)",
     "python -m src.models.summarize_qwen_inventory",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T20:47:51.609747+00:00",
+  "created_at_utc": "2026-12-08T20:53:49.496054+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -57,12 +58,12 @@
       "size_bytes": 163981
     },
     "experiments/results/qwen_architecture_manifest_default.json": {
-      "sha256": "3aa3a5c98b631895b51a51f59a2f201dcbb691fd3292990d7c2e1f77ead3db32",
-      "size_bytes": 111496
+      "sha256": "4207bbf21229da89104b0b9f9903109cfee8a435ac8c33509cc6439519de6782",
+      "size_bytes": 111523
     },
     "kaggle/README.md": {
-      "sha256": "7b67e1bdb81e901fe515e3d725f43a24f114c309409f86377987e976c91cc75f",
-      "size_bytes": 4316
+      "sha256": "7ab5d8042792f076a6769a08e788f228ca6cdd12d4f4c2a7f4e3df4a041c6ae3",
+      "size_bytes": 5433
     },
     "paper/figures/basis_condition_sweep.png": {
       "sha256": "d3fe97f56f4f5acff18d69e00be2022bea40596521962b2a2f995da7998800f2",
@@ -160,6 +161,10 @@
       "sha256": "211fa42581b30ff9cca71b8565f2c24454d06034c63e40262f46df11ef8c0cc9",
       "size_bytes": 1466
     },
+    "research/qwen_checkpoint_audit.md": {
+      "sha256": "d56e190994f075f11d055711a347dd5260778ac441aa4ad2d584f2196f3e1005",
+      "size_bytes": 1563
+    },
     "research/related_work_matrix.csv": {
       "sha256": "15fc081adf8293b71c4df88b32f599dd65b26f49e5ffec519f36729b45a234fc",
       "size_bytes": 7461
@@ -189,8 +194,8 @@
       "size_bytes": 8125
     },
     "src/models/inspect_qwen.py": {
-      "sha256": "7d124f3ce161d3b06a82c2169a29ceb518531ecc8f386ab738c53bccece5affc",
-      "size_bytes": 4788
+      "sha256": "41677f21d0b03a182387ffe647a3350a393faa752f1a4405181bb9f5f8d9245d",
+      "size_bytes": 7872
     },
     "src/models/summarize_qwen_inventory.py": {
       "sha256": "9fdb7be2907c7d403de9a5770b7e5ff87e3b6a8d15b1704cd2ca48b3fa503da1",
@@ -205,8 +210,8 @@
       "size_bytes": 3029
     },
     "src/orchestration/cpu_reproduction_manifest.py": {
-      "sha256": "39eac7bb65c3237088c2851663ed9fe94d9aa37902cc862eef23a09bfa302863",
-      "size_bytes": 6621
+      "sha256": "cc9c842814a8b00dcd4bd95cd50c29feb76c0942187fa2ee03532c8fa60851e8",
+      "size_bytes": 6912
     },
     "src/orchestration/operator_benchmark.py": {
       "sha256": "e544298d09df95298566743f25bee70d7602d28d177bc7a33c17f16f1c285895",
@@ -226,6 +231,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "914f2b1ffc627eb48fb204ab20bff05d49ea0e8a",
+  "source_commit": "9d325b2b7c81fb892185021f58756167edb91168",
   "working_tree_clean_before_manifest": true
 }
