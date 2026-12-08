@@ -62,3 +62,4 @@
 - Tightened resumable-runner input validation for non-negative seeds and integral count types.
 - Added archive record validation at construction/restore so malformed historical fitness and adapter metadata are rejected before resume.
 - Hardened publication figure generation against malformed, duplicate, unbalanced, and non-finite CSV input and made PNG writes atomic.
+- Expanded the synthetic target-distance benchmark from 50 to 100 seeds. Factor interpolation and effective interpolation remained positive on all 100 seeds; component-wise SVD crossover had a descriptive interval spanning zero; extrapolative crossover remained negative on all seeds. Updated the manuscript abstract/results, generated table source, report, and review figure. These remain synthetic tensor diagnostics only.

@@ -8,9 +8,11 @@ From the repository root:
 
 ```bash
 PYTHONPATH=. python -m unittest discover -s tests -v
-PYTHONPATH=. python -m src.orchestration.operator_benchmark --seeds 50 --output experiments/results/operator_benchmark.csv
+PYTHONPATH=. python -m src.orchestration.operator_benchmark --seeds 100 --output experiments/results/operator_benchmark.csv
 python -m src.statistics.operator_report experiments/results/operator_benchmark.csv reports_operator_benchmark.md
 PYTHONPATH=. python -m src.orchestration.basis_invariance --seeds 1000 --output experiments/results/basis_invariance.csv
+python paper/generate_tables.py
+python paper/generate_figures.py
 cd paper && tectonic -X compile main.tex
 ```
 

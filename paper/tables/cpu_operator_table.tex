@@ -1,0 +1,24 @@
+\begin{longtable}{p{2.25cm}p{1.25cm}r r p{3.5cm} c r}
+\caption{All fixed operators in the synthetic 100-seed target-distance benchmark. Positive improvement is better for this synthetic objective. Intervals are percentile bootstrap 95\% intervals over seeds and are unadjusted. Retention is normalized distance from the parent, not retained model capability.}\label{tab:cpu}\tabularnewline
+\toprule
+Operator & Family & Seeds & Mean change & 95\% interval & Positive & Retention \tabularnewline
+\midrule
+\endfirsthead
+\toprule
+Operator & Family & Seeds & Mean change & 95\% interval & Positive & Retention \tabularnewline
+\midrule
+\endhead
+Gaussian & Mutation & 100 & $-3.56544\times10^{-7}$ & $[-3.76747\times10^{-7},-3.36501\times10^{-7}]$ & 0\% & 0.718166 \tabularnewline
+Layer-selective & Mutation & 100 & $-1.15450\times10^{-7}$ & $[-1.25390\times10^{-7},-1.05678\times10^{-7}]$ & 1\% & 0.908449 \tabularnewline
+Component masking & Mutation & 100 & $1.93079\times10^{-7}$ & $[1.72714\times10^{-7},2.14806\times10^{-7}]$ & 99\% & 0.849413 \tabularnewline
+SVD singular value & Mutation & 100 & $-2.99727\times10^{-10}$ & $[-1.13012\times10^{-9},5.26286\times10^{-10}]$ & 47\% & 0.999952 \tabularnewline
+Subspace rotation & Mutation & 100 & $-1.48966\times10^{-10}$ & $[-3.19561\times10^{-10},2.05342\times10^{-11}]$ & 47\% & 0.999718 \tabularnewline
+Adaptive magnitude & Mutation & 100 & $-3.41736\times10^{-10}$ & $[-7.51785\times10^{-10},6.09455\times10^{-11}]$ & 42\% & 0.999799 \tabularnewline
+Factor interpolation & Crossover & 100 & $4.66122\times10^{-7}$ & $[4.47657\times10^{-7},4.85182\times10^{-7}]$ & 100\% & 0.631788 \tabularnewline
+Module selective & Crossover & 100 & $-8.75896\times10^{-9}$ & $[-2.86000\times10^{-8},1.12125\times10^{-8}]$ & 44\% & 0.504968 \tabularnewline
+Effective interpolation & Crossover & 100 & $3.46831\times10^{-7}$ & $[3.29571\times10^{-7},3.63297\times10^{-7}]$ & 100\% & 0.718290 \tabularnewline
+SVD subspace & Crossover & 100 & $-9.80679\times10^{-9}$ & $[-3.12956\times10^{-8},1.10576\times10^{-8}]$ & 49\% & 0.481856 \tabularnewline
+DARE merge & Crossover & 100 & $-9.34352\times10^{-11}$ & $[-2.10815\times10^{-8},2.20388\times10^{-8}]$ & 49\% & 0.257178 \tabularnewline
+Extrapolative & Crossover & 100 & $-3.24856\times10^{-6}$ & $[-3.35243\times10^{-6},-3.13981\times10^{-6}]$ & 0\% & 0.000886 \tabularnewline
+\bottomrule
+\end{longtable}

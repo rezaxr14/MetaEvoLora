@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT))
 from src.statistics.bootstrap import bootstrap_mean_ci  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "tables" / "cpu_operator_results.csv"
+TEX_OUT = Path(__file__).resolve().parent / "tables" / "cpu_operator_table.tex"
 FIELDS = [
     "experiment", "family", "operator", "seeds", "mean_improvement",
     "ci95_low", "ci95_high", "sd_improvement", "positive_seed_rate",
@@ -76,6 +77,62 @@ def build() -> list[dict[str, object]]:
     return output
 
 
+def _latex_sci(value: float) -> str:
+    mantissa, exponent = f"{value:.5e}".split("e")
+    return f"{mantissa}\\times10^{{{int(exponent)}}}"
+
+
+def build_latex_table(rows: list[dict[str, object]]) -> str:
+    labels = {
+        "gaussian": "Gaussian",
+        "layer_selective": "Layer-selective",
+        "component_masking": "Component masking",
+        "svd_singular_value": "SVD singular value",
+        "subspace_rotation": "Subspace rotation",
+        "adaptive_magnitude": "Adaptive magnitude",
+        "factor_interpolation": "Factor interpolation",
+        "module_selective": "Module selective",
+        "effective_interpolation": "Effective interpolation",
+        "svd_subspace": "SVD subspace",
+        "dare_merge": "DARE merge",
+        "extrapolative": "Extrapolative",
+    }
+    tensor_rows = [row for row in rows if row["experiment"] == "synthetic_tensor"]
+    if not tensor_rows:
+        raise ValueError("no synthetic tensor results available for the manuscript table")
+    seed_count = min(int(row["seeds"]) for row in tensor_rows)
+    header = "Operator & Family & Seeds & Mean change & 95\\% interval & Positive & Retention " + r"\tabularnewline"
+    lines = [
+        r"\begin{longtable}{p{2.25cm}p{1.25cm}r r p{3.5cm} c r}",
+        rf"\caption{{All fixed operators in the synthetic {seed_count}-seed target-distance benchmark. Positive improvement is better for this synthetic objective. Intervals are percentile bootstrap 95\% intervals over seeds and are unadjusted. Retention is normalized distance from the parent, not retained model capability.}}\label{{tab:cpu}}\tabularnewline",
+        r"\toprule",
+        header,
+        r"\midrule",
+        r"\endfirsthead",
+        r"\toprule",
+        header,
+        r"\midrule",
+        r"\endhead",
+    ]
+    for row in tensor_rows:
+        operator = str(row["operator"])
+        if operator not in labels:
+            raise ValueError(f"unknown operator {operator!r} in CPU table")
+        mean = _latex_sci(float(row["mean_improvement"]))
+        low = _latex_sci(float(row["ci95_low"]))
+        high = _latex_sci(float(row["ci95_high"]))
+        family = str(row["family"]).title()
+        positive = f"{float(row['positive_seed_rate']) * 100:.0f}\\%"
+        retention = f"{float(row['mean_retention']):.6f}"
+        line = (
+            f"{labels[operator]} & {family} & {int(row['seeds'])} & ${mean}$ "
+            f"& $[{low},{high}]$ & {positive} & {retention} " + r"\tabularnewline"
+        )
+        lines.append(line)
+    lines.extend([r"\bottomrule", r"\end{longtable}"])
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     rows = build()
@@ -83,6 +140,7 @@ def main() -> None:
         writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+    TEX_OUT.write_text(build_latex_table(rows), encoding="utf-8")
     print(OUT)
 
 

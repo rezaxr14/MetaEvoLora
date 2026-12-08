@@ -2,7 +2,16 @@
 from __future__ import annotations
 
 import csv
+import os
+import tempfile
 from pathlib import Path
+
+MPLCONFIGDIR = Path(tempfile.gettempdir()) / "metaevolora-matplotlib"
+MPLCONFIGDIR.mkdir(parents=True, exist_ok=True)
+os.environ.setdefault("MPLCONFIGDIR", str(MPLCONFIGDIR))
+XDG_CACHE_HOME = Path(tempfile.gettempdir()) / "metaevolora-cache"
+XDG_CACHE_HOME.mkdir(parents=True, exist_ok=True)
+os.environ.setdefault("XDG_CACHE_HOME", str(XDG_CACHE_HOME))
 
 import matplotlib
 
@@ -22,6 +31,27 @@ plt.rcParams.update({
     "figure.dpi": 160,
     "savefig.dpi": 220,
 })
+
+
+def save_figure(fig, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.stem}.", suffix=".png", dir=path.parent
+    )
+    os.close(descriptor)
+    try:
+        fig.savefig(temporary_name, format="png", bbox_inches="tight")
+        with open(temporary_name, "rb") as stream:
+            os.fsync(stream.fileno())
+        os.replace(temporary_name, path)
+    except BaseException:
+        try:
+            os.unlink(temporary_name)
+        except FileNotFoundError:
+            pass
+        raise
+    finally:
+        plt.close(fig)
 
 
 def workflow() -> None:
@@ -60,8 +90,7 @@ def workflow() -> None:
     arrow("Archived outcome", "LoRA population", rad=-0.24)
     ax.text(7.65, 3.52, "No hidden tests, credentials, or host filesystem", ha="center", color="#92400e", fontsize=9)
     fig.tight_layout()
-    fig.savefig(OUT / "teacher_evolution_workflow.png", bbox_inches="tight")
-    plt.close(fig)
+    save_figure(fig, OUT / "teacher_evolution_workflow.png")
 
 
 def experiment_matrix() -> None:
@@ -96,20 +125,74 @@ def experiment_matrix() -> None:
     ax.spines["left"].set_visible(False)
     ax.set_xlabel("Comparison dimension (categories overlap in interpretation)")
     fig.tight_layout()
-    fig.savefig(OUT / "experiment_matrix.png", bbox_inches="tight")
-    plt.close(fig)
+    save_figure(fig, OUT / "experiment_matrix.png")
 
 
-def read_csv(path: Path) -> list[dict[str, str]]:
+def read_csv(path: Path, required: set[str]) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            raise ValueError(f"{path}: missing CSV header")
+        if len(reader.fieldnames) != len(set(reader.fieldnames)):
+            raise ValueError(f"{path}: duplicate CSV column names")
+        missing = required.difference(reader.fieldnames)
+        if missing:
+            raise ValueError(f"{path}: missing required columns: {', '.join(sorted(missing))}")
+        rows = list(reader)
+    if not rows:
+        raise ValueError(f"{path}: CSV contains no data rows")
+    for line_number, row in enumerate(rows, start=2):
+        if None in row or any(row.get(field) is None for field in required):
+            raise ValueError(f"{path}:{line_number}: malformed CSV row")
+    return rows
+
+
+def _seed_value(path: Path, row: dict[str, str], line_number: int) -> int:
+    try:
+        seed = int(row["seed"])
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{path}:{line_number}: seed must be an integer") from exc
+    if seed < 0:
+        raise ValueError(f"{path}:{line_number}: seed cannot be negative")
+    return seed
+
+
+def _finite_value(path: Path, row: dict[str, str], field: str, line_number: int) -> float:
+    try:
+        value = float(row[field])
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{path}:{line_number}: {field} must be numeric") from exc
+    if not np.isfinite(value):
+        raise ValueError(f"{path}:{line_number}: {field} must be finite")
+    return value
 
 
 def basis_plot() -> None:
-    rows = read_csv(ROOT / "experiments/results/basis_invariance.csv")
+    path = ROOT / "experiments/results/basis_invariance.csv"
+    rows = read_csv(path, {"seed", "operator", "effective_difference"})
     names = ["factor_interpolation", "effective_interpolation", "svd_subspace"]
     labels = ["Factor interpolation", "Effective update", "SVD subspace"]
-    vals = [[float(r["effective_difference"]) for r in rows if r["operator"] == n] for n in names]
+    by_operator: dict[str, list[float]] = {name: [] for name in names}
+    seed_sets = {name: set() for name in names}
+    seen = set()
+    for line_number, row in enumerate(rows, start=2):
+        operator = row["operator"]
+        seed = _seed_value(path, row, line_number)
+        if operator not in by_operator:
+            raise ValueError(f"{path}:{line_number}: unknown basis operator {operator!r}")
+        pair = (seed, operator)
+        if pair in seen:
+            raise ValueError(f"{path}:{line_number}: duplicate seed/operator pair {pair!r}")
+        seen.add(pair)
+        difference = _finite_value(path, row, "effective_difference", line_number)
+        if difference < 0:
+            raise ValueError(f"{path}:{line_number}: effective_difference cannot be negative")
+        by_operator[operator].append(difference)
+        seed_sets[operator].add(seed)
+    expected_seeds = seed_sets[names[0]]
+    if not expected_seeds or any(seed_sets[name] != expected_seeds for name in names):
+        raise ValueError(f"{path}: basis operators do not share the same non-empty seed set")
+    vals = [by_operator[name] for name in names]
     fig, ax = plt.subplots(figsize=(8.3, 4.6))
     bp = ax.boxplot(vals, patch_artist=True, showfliers=False,
                     medianprops={"color": "#0f172a", "linewidth": 1.4})
@@ -121,18 +204,48 @@ def basis_plot() -> None:
     ax.set_title("Equivalent parent bases produce different factor-space offspring", loc="left", weight="bold")
     ax.grid(axis="y", which="both", color="#e2e8f0")
     fig.tight_layout()
-    fig.savefig(OUT / "basis_sensitivity.png", bbox_inches="tight")
-    plt.close(fig)
+    save_figure(fig, OUT / "basis_sensitivity.png")
 
 
 def operator_plot() -> None:
-    rows = read_csv(ROOT / "experiments/results/operator_benchmark.csv")
-    operators = list(dict.fromkeys(r["operator"] for r in rows if r["family"] == "crossover"))
+    path = ROOT / "experiments/results/operator_benchmark.csv"
+    rows = read_csv(path, {"seed", "family", "operator", "improvement"})
+    operator_order = list(dict.fromkeys(r["operator"] for r in rows))
+    operators = [
+        operator for operator in operator_order
+        if any(r["family"] == "crossover" and r["operator"] == operator for r in rows)
+    ]
+    if not operators:
+        raise ValueError(f"{path}: no crossover operators found")
     means, lows, highs = [], [], []
-    for index, op in enumerate(operators):
-        x = np.asarray([float(r["improvement"]) for r in rows if r["family"] == "crossover" and r["operator"] == op])
+    seen = set()
+    seed_sets: dict[str, set[int]] = {operator: set() for operator in operators}
+    family_by_operator = {}
+    values_by_operator: dict[str, list[float]] = {operator: [] for operator in operators}
+    for line_number, row in enumerate(rows, start=2):
+        seed = _seed_value(path, row, line_number)
+        family = row["family"]
+        operator = row["operator"]
+        if family not in {"mutation", "crossover"} or not operator:
+            raise ValueError(f"{path}:{line_number}: invalid operator family or name")
+        if operator in family_by_operator and family_by_operator[operator] != family:
+            raise ValueError(f"{path}:{line_number}: operator {operator!r} appears in multiple families")
+        family_by_operator[operator] = family
+        pair = (seed, operator)
+        if pair in seen:
+            raise ValueError(f"{path}:{line_number}: duplicate seed/operator pair {pair!r}")
+        seen.add(pair)
+        improvement = _finite_value(path, row, "improvement", line_number)
+        if family == "crossover":
+            seed_sets[operator].add(seed)
+            values_by_operator[operator].append(improvement)
+    expected_seeds = seed_sets[operators[0]]
+    if not expected_seeds or any(seed_sets[operator] != expected_seeds for operator in operators):
+        raise ValueError(f"{path}: crossover operators do not share the same non-empty seed set")
+    for op in operators:
+        x = np.asarray(values_by_operator[op])
         means.append(float(x.mean()))
-        rng = np.random.default_rng(2026 + index)
+        rng = np.random.default_rng(2026 + operator_order.index(op))
         boots = rng.choice(x, size=(5000, len(x)), replace=True).mean(axis=1)
         lows.append(float(np.quantile(boots, .025)))
         highs.append(float(np.quantile(boots, .975)))
@@ -149,13 +262,12 @@ def operator_plot() -> None:
     ax.axvline(0, color="#475569", linewidth=0.9)
     ax.set_yticks(y, ops)
     ax.set_xlabel("Synthetic target-distance improvement")
-    ax.set_title("Fixed crossover operators: 50-seed CPU diagnostic", loc="left", weight="bold")
+    ax.set_title("Fixed crossover operators: 100-seed CPU diagnostic", loc="left", weight="bold")
     ax.grid(axis="x", color="#e2e8f0")
     ax.text(.01, -.18, "Points and percentile bootstrap 95% intervals; unadjusted descriptive estimates.",
             transform=ax.transAxes, fontsize=8, color="#475569")
     fig.tight_layout()
-    fig.savefig(OUT / "operator_improvement.png", bbox_inches="tight")
-    plt.close(fig)
+    save_figure(fig, OUT / "operator_improvement.png")
 
 
 if __name__ == "__main__":
