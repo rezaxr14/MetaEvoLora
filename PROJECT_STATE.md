@@ -65,7 +65,7 @@ Updated 2026-12-08.
 
 ## In progress
 
-- Verify the full text-backbone module inventory programmatically when Transformers and the checkpoint are available.
+- Compare the preliminary Transformers-default text-backbone inventory against the exact Qwen3.5-2B checkpoint config when that config is available.
 - Audit dataset schemas, provenance, licenses, and repository-disjoint splits.
 - Confirm a reproducible CPU-only Torch/Transformers workflow for model inspection. Torch 2.15.0+cpu is currently installed in a disposable `/tmp` virtual environment; the project's default interpreter remains lightweight, and Transformers/PEFT plus the target Qwen config are not available there.
 - Run the new preflight first when Kaggle becomes available, then pin packages to its preinstalled CUDA/PyTorch image.
