@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -24,19 +26,85 @@ def _decode_adapter(payload: dict, spec: AdapterSpec) -> Adapter:
     return Adapter(factors, spec, int(payload["seed"]), dict(payload.get("metadata", {})))
 
 
+def _write_json_atomic(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_name, path)
+    except BaseException:
+        try:
+            os.unlink(temporary_name)
+        except FileNotFoundError:
+            pass
+        raise
+
+
 def run(generations: int, population_size: int, seed: int, output: Path) -> dict:
+    if isinstance(generations, bool) or not isinstance(generations, int) or generations < 1:
+        raise ValueError("generations must be a positive integer")
+    if isinstance(population_size, bool) or not isinstance(population_size, int) or population_size < 2:
+        raise ValueError("population_size must be an integer of at least two")
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("seed must be an integer")
     output.parent.mkdir(parents=True, exist_ok=True)
     checkpoint = output.with_suffix(".checkpoint.json")
-    state = json.loads(checkpoint.read_text()) if checkpoint.exists() else {"generation": 0, "events": [], "scores": []}
-    rng = np.random.default_rng(seed)
     spec = AdapterSpec(rank=4, alpha=8)
     shapes = {"layers.0.attn.q_proj": (8, 8), "layers.0.ffn.up_proj": (16, 8)}
+    config = {
+        "population_size": population_size,
+        "seed": seed,
+        "adapter_spec": {"rank": spec.rank, "alpha": spec.alpha, "dropout": spec.dropout},
+        "module_shapes": {name: list(shape) for name, shape in shapes.items()},
+    }
+    if checkpoint.exists():
+        state = json.loads(checkpoint.read_text(encoding="utf-8"))
+        if state.get("format_version") is None:
+            legacy_output = json.loads(output.read_text(encoding="utf-8")) if output.exists() else {}
+            legacy_config = legacy_output.get("config", {})
+            legacy_seed = state.get("rng_seed", legacy_config.get("seed"))
+            legacy_population_size = len(state.get("population", []))
+            if legacy_seed != seed or legacy_population_size != population_size:
+                raise ValueError("legacy checkpoint seed/population do not match this run")
+            state["format_version"] = 1
+            state["config"] = config
+            state["archive_records"] = legacy_output.get("archive_records", [])
+            state["rng_state"] = None
+            state.setdefault("events", [])
+            state.setdefault("scores", [])
+            state["events"].append({
+                "generation": state.get("generation", 0),
+                "event": "legacy_checkpoint_migration",
+                "rng_policy": "seeded continuation from checkpoint generation",
+            })
+            _write_json_atomic(checkpoint, state)
+        if state.get("format_version") != 1:
+            raise ValueError("unsupported checkpoint format version")
+        if state.get("config") != config:
+            raise ValueError("checkpoint configuration does not match this run")
+        if state.get("generation", 0) > generations:
+            raise ValueError("requested generations precede the checkpoint state")
+    else:
+        state = {
+            "format_version": 1,
+            "config": config,
+            "generation": 0,
+            "events": [],
+            "scores": [],
+            "archive_records": [],
+        }
+    continuation_seed = seed + int(state.get("generation", 0)) * 1_000_003
+    rng = np.random.default_rng(continuation_seed)
+    if state.get("rng_state") is not None:
+        rng.bit_generator.state = state["rng_state"]
     if state.get("population"):
         parents = [_decode_adapter(item, spec) for item in state["population"]]
-        rng = np.random.default_rng(int(state.get("rng_seed", seed)))
     else:
         parents = [random_adapter(shapes, spec, seed + index) for index in range(population_size)]
-    archive = AdapterArchive()
+    archive = AdapterArchive(records=list(state.get("archive_records", [])))
     for generation in range(state["generation"], generations):
         scored = []
         for adapter in parents:
@@ -62,9 +130,10 @@ def run(generations: int, population_size: int, seed: int, output: Path) -> dict
         state["generation"] = generation + 1
         state["scores"].append(scored[0][0])
         state["population"] = [_encode_adapter(adapter) for adapter in parents]
-        state["rng_seed"] = seed
-        checkpoint.write_text(json.dumps(state, indent=2))
-    output.write_text(json.dumps({"config": {"generations": generations, "population_size": population_size, "seed": seed}, "events": state["events"], "scores": state["scores"], "archive_records": archive.records}, indent=2))
+        state["archive_records"] = archive.records
+        state["rng_state"] = rng.bit_generator.state
+        _write_json_atomic(checkpoint, state)
+    _write_json_atomic(output, {"config": {**config, "generations": generations}, "events": state["events"], "scores": state["scores"], "archive_records": archive.records})
     return state
 
 

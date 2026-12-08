@@ -44,3 +44,4 @@
 - Added early validation for adapter specs and operator hyperparameters so malformed ranks, scales, dropout, dtypes, and NaN values fail with clear errors.
 - Tightened experiment-budget validation: discrete event/token counters must be integers, GPU hours may be fractional, and invalid constructor state is rejected before accounting begins.
 - Added controller-level validation after teacher-operator execution, so even an injected runner must return finite floating-point factors with the original module keys and shapes.
+- Hardened synthetic-pilot resume state: checkpoint writes are atomic; the RNG bit-generator state and cumulative archive are persisted; incompatible run configurations are rejected; and the previous checkpoint format has a deterministic migration path.
