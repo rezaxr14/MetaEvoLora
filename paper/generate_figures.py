@@ -207,6 +207,88 @@ def basis_plot() -> None:
     save_figure(fig, OUT / "basis_sensitivity.png")
 
 
+def basis_condition_plot() -> None:
+    path = ROOT / "paper/tables/basis_condition_results.csv"
+    rows = read_csv(
+        path,
+        {
+            "condition_number", "operator", "seeds", "mean_relative_difference",
+            "ci95_low", "ci95_high", "mean_parent_factor_error",
+        },
+    )
+    conditions = [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0]
+    operators = ["factor_interpolation", "effective_interpolation", "svd_subspace"]
+    labels = {
+        "factor_interpolation": "Factor interpolation",
+        "effective_interpolation": "Effective interpolation",
+        "svd_subspace": "SVD subspace",
+    }
+    colors = {
+        "factor_interpolation": "#b91c1c",
+        "effective_interpolation": "#2563eb",
+        "svd_subspace": "#0f766e",
+    }
+    table = {}
+    seed_counts = set()
+    for line_number, row in enumerate(rows, start=2):
+        condition = _finite_value(path, row, "condition_number", line_number)
+        operator = row["operator"]
+        if condition not in conditions or operator not in operators:
+            raise ValueError(f"{path}:{line_number}: unknown condition number or operator")
+        key = (condition, operator)
+        if key in table:
+            raise ValueError(f"{path}:{line_number}: duplicate condition/operator summary")
+        seed_counts.add(_seed_value(path, {"seed": row["seeds"]}, line_number))
+        values = {
+            field: _finite_value(path, row, field, line_number)
+            for field in ("mean_relative_difference", "ci95_low", "ci95_high", "mean_parent_factor_error")
+        }
+        if any(value < 0 for value in values.values()):
+            raise ValueError(f"{path}:{line_number}: relative differences cannot be negative")
+        if not values["ci95_low"] <= values["mean_relative_difference"] <= values["ci95_high"]:
+            raise ValueError(f"{path}:{line_number}: confidence interval does not bracket its mean")
+        table[key] = values
+    expected = {(condition, operator) for condition in conditions for operator in operators}
+    if set(table) != expected or len(seed_counts) != 1:
+        raise ValueError(f"{path}: summary table must contain all balanced condition/operator cells")
+
+    fig, (upper, lower) = plt.subplots(2, 1, figsize=(8.5, 7.0), sharex=True)
+    for operator in operators:
+        means = np.asarray([table[(condition, operator)]["mean_relative_difference"] for condition in conditions])
+        lows = np.asarray([table[(condition, operator)]["ci95_low"] for condition in conditions])
+        highs = np.asarray([table[(condition, operator)]["ci95_high"] for condition in conditions])
+        upper.errorbar(
+            conditions,
+            means,
+            yerr=[means - lows, highs - means],
+            marker="o",
+            linewidth=1.6,
+            capsize=3,
+            color=colors[operator],
+            label=labels[operator],
+        )
+    upper.set_xscale("log")
+    upper.set_yscale("log")
+    upper.set_ylabel("Relative offspring difference")
+    upper.set_title("Crossover sensitivity to equivalent factor bases", loc="left", weight="bold")
+    upper.grid(which="both", color="#e2e8f0")
+    upper.legend(frameon=False, ncol=1)
+
+    parent_errors = [
+        table[(condition, operators[0])]["mean_parent_factor_error"]
+        for condition in conditions
+    ]
+    lower.plot(conditions, parent_errors, marker="o", color="#475569", linewidth=1.6)
+    lower.set_xscale("log")
+    lower.set_yscale("log")
+    lower.set_xticks(conditions, [f"{condition:g}" for condition in conditions])
+    lower.set_xlabel("Condition number of the invertible basis transform")
+    lower.set_ylabel("Parent update reconstruction error")
+    lower.grid(which="both", color="#e2e8f0")
+    fig.tight_layout()
+    save_figure(fig, OUT / "basis_condition_sweep.png")
+
+
 def operator_plot() -> None:
     path = ROOT / "experiments/results/operator_benchmark.csv"
     rows = read_csv(path, {"seed", "family", "operator", "improvement"})
@@ -274,5 +356,6 @@ if __name__ == "__main__":
     workflow()
     experiment_matrix()
     basis_plot()
+    basis_condition_plot()
     operator_plot()
     print(f"Wrote review figures to {OUT}")

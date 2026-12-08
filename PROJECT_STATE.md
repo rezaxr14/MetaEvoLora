@@ -24,7 +24,7 @@ Updated 2026-12-08.
 - Corrected provenance-audit behavior for missing fields and case-sensitive patches; field-level duplicate counts are now reported.
 - Added EGPO to related work and narrowed the provisional novelty boundary to external teacher-authored operator revision and coding-agent execution fitness.
 - Rechecked current Hugging Face dataset cards and recorded schemas, source lineages, row counts, and storage constraints for the four trajectory corpora. Materialized-row inspection, immutable revisions, and leakage checks remain pending.
-- Expanded the manuscript to 31 pages before the separate three-page figure gallery; added full methods, data and evaluation protocol, analysis plan, CPU results, and appendices with explicit missing-run placeholders.
+- Expanded the manuscript to a 31-page text body through the appendices, followed by references and a separate generated-figure gallery; added full methods, data and evaluation protocol, analysis plan, CPU results, and appendices with explicit missing-run placeholders.
 - Added a result-table generator and corrected the aggregate report generator, which previously emitted only one operator per family.
 - Made the fixed `subspace_rotation` mutation and `svd_subspace` crossover distinct operations, then reran the 50-seed synthetic benchmark and 1,000-seed basis-invariance diagnostic. Updated reports, machine-readable tables, figures, and the paper from those reruns.
 - Hardened the CPU adapter API to reject invalid rank, alpha, dropout, factor dimensions/dtypes, and non-finite or out-of-range mutation/crossover parameters before tensor operations.
@@ -55,6 +55,8 @@ Updated 2026-12-08.
 - Kaggle preflight now records Bubblewrap version and probes whether its required namespaces can launch a read-only `/usr/bin/true` process; the probe result remains pending on the target runtime.
 - Added a streaming JSONL split materializer that keeps normalized repositories together, quarantines rows without repository metadata, checks exact task/commit/patch overlap across partitions, and records deterministic assignments, row hashes, and file hashes. It has not been run because no dataset rows are materialized.
 - Hardened the basis-invariance diagnostic to reject invalid seed counts and atomically replace its CSV output, matching the fixed-operator benchmark's reproducibility behavior.
+- Ran a 100-seed CPU sweep over seven invertible basis condition numbers and three crossover operators (2,100 rows); factor interpolation became increasingly representation-sensitive, while effective/SVD crossover differences stayed near input reconstruction precision. Added a generated table and figure; results remain synthetic tensor diagnostics only.
+- Rebuilt the manuscript with the condition-sweep results and review figure. The compiled PDF is 38 pages total: 31 pages through the main text and appendices, two reference pages, then a five-page gallery excluded from the text page target; no undefined citation/reference warnings remain.
 
 ## In progress
 

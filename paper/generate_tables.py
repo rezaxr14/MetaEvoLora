@@ -16,6 +16,15 @@ from src.statistics.bootstrap import bootstrap_mean_ci  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "tables" / "cpu_operator_results.csv"
 TEX_OUT = Path(__file__).resolve().parent / "tables" / "cpu_operator_table.tex"
+CONDITION_OUT = Path(__file__).resolve().parent / "tables" / "basis_condition_results.csv"
+CONDITION_TEX_OUT = Path(__file__).resolve().parent / "tables" / "basis_condition_table.tex"
+CONDITIONS = [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0]
+CONDITION_OPERATORS = ["factor_interpolation", "effective_interpolation", "svd_subspace"]
+CONDITION_FIELDS = [
+    "condition_number", "operator", "seeds", "mean_relative_difference",
+    "ci95_low", "ci95_high", "median_relative_difference",
+    "max_relative_difference", "mean_parent_factor_error",
+]
 FIELDS = [
     "experiment", "family", "operator", "seeds", "mean_improvement",
     "ci95_low", "ci95_high", "sd_improvement", "positive_seed_rate",
@@ -192,8 +201,129 @@ def build() -> list[dict[str, object]]:
     return output
 
 
-def _latex_sci(value: float) -> str:
-    mantissa, exponent = f"{value:.5e}".split("e")
+def build_condition_summary() -> list[dict[str, object]]:
+    path = ROOT / "experiments/results/basis_condition_sweep.csv"
+    rows = read_rows(
+        path,
+        {
+            "seed", "condition_number", "operator", "effective_difference",
+            "relative_difference", "parent_factor_error", "direct_norm",
+        },
+    )
+    values: dict[tuple[float, str], list[dict[str, float | int]]] = defaultdict(list)
+    seeds_by_cell: dict[tuple[float, str], set[int]] = defaultdict(set)
+    parent_errors: dict[tuple[float, int], float] = {}
+    seen = set()
+    for line_number, row in enumerate(rows, start=2):
+        seed = _seed(row, path, line_number)
+        condition = _metric(row, "condition_number", path, line_number)
+        operator = row["operator"]
+        if condition not in CONDITIONS or operator not in CONDITION_OPERATORS:
+            raise ValueError(f"{path}:{line_number}: unknown condition number or operator")
+        key = (condition, operator)
+        pair = (condition, seed, operator)
+        if pair in seen:
+            raise ValueError(f"{path}:{line_number}: duplicate condition/seed/operator row")
+        seen.add(pair)
+        effective_difference = _metric(row, "effective_difference", path, line_number)
+        relative_difference = _metric(row, "relative_difference", path, line_number)
+        parent_error = _metric(row, "parent_factor_error", path, line_number)
+        direct_norm = _metric(row, "direct_norm", path, line_number)
+        if min(effective_difference, relative_difference, parent_error, direct_norm) < 0:
+            raise ValueError(f"{path}:{line_number}: differences and norms cannot be negative")
+        expected_relative = effective_difference / (direct_norm + 1e-12)
+        if not math.isclose(relative_difference, expected_relative, rel_tol=1e-10, abs_tol=1e-15):
+            raise ValueError(f"{path}:{line_number}: relative difference is inconsistent")
+        parent_key = (condition, seed)
+        if parent_key in parent_errors and not math.isclose(
+            parent_errors[parent_key], parent_error, rel_tol=1e-12, abs_tol=1e-15
+        ):
+            raise ValueError(f"{path}:{line_number}: parent reconstruction error differs by operator")
+        parent_errors[parent_key] = parent_error
+        values[key].append({
+            "seed": seed,
+            "relative_difference": relative_difference,
+            "parent_factor_error": parent_error,
+        })
+        seeds_by_cell[key].add(seed)
+
+    expected_keys = {(condition, operator) for condition in CONDITIONS for operator in CONDITION_OPERATORS}
+    if set(values) != expected_keys:
+        raise ValueError(f"{path}: missing condition/operator combinations")
+    expected_seeds = seeds_by_cell[next(iter(expected_keys))]
+    if not expected_seeds or any(seeds_by_cell[key] != expected_seeds for key in expected_keys):
+        raise ValueError(f"{path}: condition/operator cells do not share the same non-empty seed set")
+
+    summary = []
+    for condition_index, condition in enumerate(CONDITIONS):
+        for operator_index, operator in enumerate(CONDITION_OPERATORS):
+            cell = values[(condition, operator)]
+            measurements = [row["relative_difference"] for row in cell]
+            mean, low, high = bootstrap_mean_ci(
+                measurements,
+                seed=73000 + condition_index * len(CONDITION_OPERATORS) + operator_index,
+                samples=5000,
+            )
+            summary.append({
+                "condition_number": condition,
+                "operator": operator,
+                "seeds": len(cell),
+                "mean_relative_difference": mean,
+                "ci95_low": low,
+                "ci95_high": high,
+                "median_relative_difference": statistics.median(measurements),
+                "max_relative_difference": max(measurements),
+                "mean_parent_factor_error": statistics.mean(
+                    row["parent_factor_error"] for row in cell
+                ),
+            })
+    return summary
+
+
+def build_condition_latex(rows: list[dict[str, object]]) -> str:
+    if not rows:
+        raise ValueError("no basis-condition results available for the manuscript table")
+    seed_counts = {int(row["seeds"]) for row in rows}
+    if len(seed_counts) != 1:
+        raise ValueError("basis-condition table must have balanced seed counts")
+    seeds = next(iter(seed_counts))
+    labels = {
+        "factor_interpolation": "Factor interpolation",
+        "effective_interpolation": "Effective interpolation",
+        "svd_subspace": "SVD subspace",
+    }
+    lines = [
+        r"\begingroup\small",
+        r"\begin{longtable}{r p{2.6cm} r r p{3.2cm} r}",
+        rf"\caption{{Relative effective-offspring difference under equivalent factor bases with condition numbers up to 100; {seeds} seeds per cell. Lower is more basis-stable. Intervals are unadjusted descriptive bootstrap 95\% intervals. Parent reconstruction error quantifies finite-precision error in the reparameterized inputs.}}\label{{tab:basis-condition}}\tabularnewline",
+        r"\toprule",
+        r"Condition & Operator & Seeds & Mean rel. diff. & Bootstrap 95\% interval & Parent error \\",
+        r"\midrule",
+        r"\endfirsthead",
+        r"\toprule",
+        r"Condition & Operator & Seeds & Mean rel. diff. & Bootstrap 95\% interval & Parent error \\",
+        r"\midrule",
+        r"\endhead",
+    ]
+    for row in rows:
+        operator = str(row["operator"])
+        if operator not in labels:
+            raise ValueError(f"unknown operator {operator!r} in basis-condition table")
+        condition = f"{float(row['condition_number']):g}"
+        mean = _latex_sci(float(row["mean_relative_difference"]), significant=3)
+        low = _latex_sci(float(row["ci95_low"]), significant=3)
+        high = _latex_sci(float(row["ci95_high"]), significant=3)
+        parent_error = _latex_sci(float(row["mean_parent_factor_error"]), significant=3)
+        lines.append(
+            f"{condition} & {labels[operator]} & {int(row['seeds'])} & ${mean}$ "
+            f"& $[{low},{high}]$ & ${parent_error}$ " + r"\\"
+        )
+    lines.extend([r"\bottomrule", r"\end{longtable}", r"\endgroup"])
+    return "\n".join(lines) + "\n"
+
+
+def _latex_sci(value: float, significant: int = 5) -> str:
+    mantissa, exponent = f"{value:.{significant}e}".split("e")
     return f"{mantissa}\\times10^{{{int(exponent)}}}"
 
 
@@ -218,7 +348,8 @@ def build_latex_table(rows: list[dict[str, object]]) -> str:
     seed_count = min(int(row["seeds"]) for row in tensor_rows)
     header = "Operator & Family & Seeds & Mean change & 95\\% interval & Positive & Retention " + r"\tabularnewline"
     lines = [
-        r"\begin{longtable}{p{2.25cm}p{1.25cm}r r p{3.5cm} c r}",
+        r"\begingroup\small",
+        r"\begin{longtable}{p{2.2cm}p{1.1cm}r r p{3.25cm} c r}",
         rf"\caption{{All fixed operators in the synthetic {seed_count}-seed target-distance benchmark. Positive improvement is better for this synthetic objective. Intervals are percentile bootstrap 95\% intervals over seeds and are unadjusted. Retention is normalized distance from the parent, not retained model capability.}}\label{{tab:cpu}}\tabularnewline",
         r"\toprule",
         header,
@@ -244,24 +375,30 @@ def build_latex_table(rows: list[dict[str, object]]) -> str:
             f"& $[{low},{high}]$ & {positive} & {retention} " + r"\tabularnewline"
         )
         lines.append(line)
-    lines.extend([r"\bottomrule", r"\end{longtable}"])
+    lines.extend([r"\bottomrule", r"\end{longtable}", r"\endgroup"])
     return "\n".join(lines) + "\n"
 
 
 def main() -> None:
     rows = build()
+    condition_rows = build_condition_summary()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     from io import StringIO
-    stream = StringIO(newline="")
-    try:
-        writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-        csv_text = stream.getvalue()
-    finally:
-        stream.close()
-    _atomic_text(OUT, csv_text)
+    for path, fieldnames, table_rows in (
+        (OUT, FIELDS, rows),
+        (CONDITION_OUT, CONDITION_FIELDS, condition_rows),
+    ):
+        stream = StringIO(newline="")
+        try:
+            writer = csv.DictWriter(stream, fieldnames=fieldnames, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(table_rows)
+            csv_text = stream.getvalue()
+        finally:
+            stream.close()
+        _atomic_text(path, csv_text)
     _atomic_text(TEX_OUT, build_latex_table(rows))
+    _atomic_text(CONDITION_TEX_OUT, build_condition_latex(condition_rows))
     print(OUT)
 
 
