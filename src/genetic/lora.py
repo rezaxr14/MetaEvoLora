@@ -268,6 +268,50 @@ def crossover(
 class AdapterArchive:
     records: list[dict] = field(default_factory=list)
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.records, list):
+            raise ValueError("archive records must be a list")
+        self.records = [self._normalize_record(record, index) for index, record in enumerate(self.records)]
+
+    @staticmethod
+    def _normalize_record(record: object, index: int) -> dict:
+        location = f"archive record {index}"
+        if not isinstance(record, Mapping):
+            raise ValueError(f"{location} must be a mapping")
+        seed = record.get("seed")
+        generation = record.get("generation")
+        if isinstance(seed, bool) or not isinstance(seed, Integral) or seed < 0:
+            raise ValueError(f"{location} seed must be a non-negative integer")
+        if isinstance(generation, bool) or not isinstance(generation, Integral) or generation < 0:
+            raise ValueError(f"{location} generation must be a non-negative integer")
+        fitness = record.get("fitness")
+        if not isinstance(fitness, Mapping) or not fitness:
+            raise ValueError(f"{location} fitness must be a non-empty mapping")
+        normalized_fitness = {}
+        for name, value in fitness.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError(f"{location} fitness names must be non-empty strings")
+            if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value):
+                raise ValueError(f"{location} fitness values must be finite numbers")
+            normalized_fitness[name] = float(value)
+        metadata = record.get("metadata")
+        if not isinstance(metadata, Mapping):
+            raise ValueError(f"{location} metadata must be a mapping")
+        modules = record.get("modules")
+        if not isinstance(modules, list) or not modules or any(
+            not isinstance(name, str) or not name for name in modules
+        ):
+            raise ValueError(f"{location} modules must be a non-empty list of names")
+        normalized = dict(record)
+        normalized.update({
+            "seed": int(seed),
+            "generation": int(generation),
+            "fitness": normalized_fitness,
+            "metadata": dict(metadata),
+            "modules": list(modules),
+        })
+        return normalized
+
     def add(self, adapter: Adapter, fitness: Mapping[str, float], generation: int) -> None:
         validate_adapter(adapter)
         if isinstance(generation, bool) or not isinstance(generation, Integral) or generation < 0:
@@ -281,13 +325,13 @@ class AdapterArchive:
             if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value):
                 raise ValueError(f"fitness metric {name} must be finite and numeric")
             normalized_fitness[name] = float(value)
-        self.records.append({
+        self.records.append(self._normalize_record({
             "seed": int(adapter.seed),
             "generation": int(generation),
             "fitness": normalized_fitness,
             "metadata": dict(adapter.metadata),
             "modules": sorted(adapter.factors),
-        })
+        }, len(self.records)))
 
     def best(self, metric: str) -> Optional[dict]:
         eligible = [r for r in self.records if metric in r["fitness"]]

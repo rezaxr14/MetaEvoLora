@@ -46,6 +46,7 @@ Updated 2026-12-08.
 - The CPU operator benchmark now rejects non-positive/non-integer seed counts and atomically replaces its CSV output after completing all runs.
 - Synthetic pilot reporting now validates result JSON and event/score fields before summarizing, and writes the report atomically.
 - The resumable CPU runner now rejects negative seeds before initialization and normalizes integral scalar inputs.
+- Restored and newly added adapter archive records now share validation for non-negative seeds/generations, finite fitness, metadata, and module names.
 
 ## In progress
 

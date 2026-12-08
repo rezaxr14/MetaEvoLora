@@ -60,3 +60,4 @@
 - Added positive seed-count validation and atomic CSV replacement to the CPU operator benchmark runner.
 - Added schema/value checks and atomic output for synthetic pilot summary reports.
 - Tightened resumable-runner input validation for non-negative seeds and integral count types.
+- Added archive record validation at construction/restore so malformed historical fitness and adapter metadata are rejected before resume.
