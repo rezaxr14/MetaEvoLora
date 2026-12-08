@@ -43,6 +43,7 @@ Updated 2026-12-08.
 - Adapter validation now checks container/type invariants, and archive insertion rejects invalid generations and non-finite or malformed fitness metrics before recording results.
 - Layer-selective mutation now treats a zero module fraction as a true no-op.
 - Synthetic benchmark reporting now rejects malformed CSV schemas, duplicate seed/operator pairs, inconsistent operator families, and non-finite or negative runtime values with row context.
+- The CPU operator benchmark now rejects non-positive/non-integer seed counts and atomically replaces its CSV output after completing all runs.
 
 ## In progress
 
