@@ -12,7 +12,7 @@
     "python -m src.models.summarize_qwen_inventory",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T21:16:22.912046+00:00",
+  "created_at_utc": "2026-12-08T21:18:42.717870+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -191,8 +191,8 @@
       "size_bytes": 8722
     },
     "src/genetic/torch_adapter.py": {
-      "sha256": "ea1ed94256cde7e75f4125b7236ed3b5c2bbb78048b2d606bd104f2a8f243934",
-      "size_bytes": 8125
+      "sha256": "161b94356bdd7d5690e6ddbd7c3ff171c7cfde3eaf5db2219d1cd26ead796928",
+      "size_bytes": 8444
     },
     "src/models/inspect_qwen.py": {
       "sha256": "41677f21d0b03a182387ffe647a3350a393faa752f1a4405181bb9f5f8d9245d",
@@ -244,6 +244,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "b11fafed8ebbfce5be734680fe410988e3e25647",
+  "source_commit": "654b8f701c107dcd6d1a86a0b09d2e0a4bfdc3c0",
   "working_tree_clean_before_manifest": true
 }
