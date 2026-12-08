@@ -15,6 +15,7 @@ PYTHONPATH=. python -m src.orchestration.basis_condition_sweep --seeds 100 --out
 python paper/generate_tables.py
 python paper/generate_figures.py
 cd paper && tectonic -X compile main.tex
+cd .. && python -m src.orchestration.cpu_reproduction_manifest
 ```
 
 The CPU path requires NumPy and Matplotlib. The project does not require a GPU for these checks.

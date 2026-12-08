@@ -57,6 +57,7 @@ Updated 2026-12-08.
 - Hardened the basis-invariance diagnostic to reject invalid seed counts and atomically replace its CSV output, matching the fixed-operator benchmark's reproducibility behavior.
 - Ran a 100-seed CPU sweep over seven invertible basis condition numbers and three crossover operators (2,100 rows); factor interpolation became increasingly representation-sensitive, while effective/SVD crossover differences stayed near input reconstruction precision. Added a generated table and figure; results remain synthetic tensor diagnostics only.
 - Rebuilt the manuscript with the condition-sweep results and review figure. The compiled PDF is 38 pages total: 31 pages through the main text and appendices, two reference pages, then a five-page gallery excluded from the text page target; no undefined citation/reference warnings remain.
+- Added a CPU artifact-manifest generator covering source scripts, experiment CSVs, summary tables, figures, bibliography audit, runtime versions, source commit, and the compiled paper.
 
 ## In progress
 
