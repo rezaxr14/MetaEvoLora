@@ -56,9 +56,15 @@ def _iter_jsonl(path: Path):
             if not line.strip():
                 continue
             try:
-                yield json.loads(line)
+                record = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"{path}:{line_number}: invalid JSONL record") from exc
+            if not isinstance(record, dict):
+                raise ValueError(
+                    f"{path}:{line_number}: expected a JSON object, "
+                    f"got {type(record).__name__}"
+                )
+            yield record
 
 
 def fingerprint(record: dict) -> dict:
