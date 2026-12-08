@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from metaevolora.src.genetic.lora import Adapter, AdapterSpec, crossover, random_adapter
+from src.genetic.lora import Adapter, AdapterSpec, crossover, random_adapter
 
 
 def reparameterize(adapter: Adapter, seed: int) -> Adapter:

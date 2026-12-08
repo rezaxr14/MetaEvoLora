@@ -21,7 +21,7 @@ FIELD_ALIASES = {
     "task": ("instance_id", "task_id", "instance", "problem_id"),
     "commit": ("commit", "base_commit", "commit_hash", "base_sha"),
     "patch": ("model_patch", "patch", "diff", "gold_patch"),
-    "task_text": ("problem_statement", "issue", "task", "description", "prompt"),
+    "task_text": ("problem_statement", "issue", "task", "description", "prompt", "messages"),
 }
 
 
@@ -29,6 +29,8 @@ def normalize(value: object, *, code: bool = False) -> str:
     """Normalize text without erasing case-sensitive code distinctions."""
     if value is None:
         return ""
+    if isinstance(value, (dict, list)):
+        value = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     text = unicodedata.normalize("NFKC", str(value)).replace("\r\n", "\n").replace("\r", "\n")
     if code:
         return "\n".join(line.rstrip() for line in text.strip().split("\n"))
@@ -45,6 +47,18 @@ def _first(record: dict, aliases: tuple[str, ...]) -> object:
 
 def _sha256(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _iter_jsonl(path: Path):
+    """Yield JSONL records one at a time with file/line context on errors."""
+    with path.open(encoding="utf-8") as stream:
+        for line_number, line in enumerate(stream, start=1):
+            if not line.strip():
+                continue
+            try:
+                yield json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{line_number}: invalid JSONL record") from exc
 
 
 def fingerprint(record: dict) -> dict:
@@ -84,11 +98,9 @@ def audit(path: Path) -> dict:
     rows = 0
     duplicates = 0
     unidentifiable = 0
-    for line in path.read_text().splitlines():
-        if not line.strip():
-            continue
+    for record in _iter_jsonl(path):
         rows += 1
-        result = fingerprint(json.loads(line))
+        result = fingerprint(record)
         key = result["fingerprint"]
         if key is None:
             unidentifiable += 1
@@ -110,8 +122,53 @@ def audit(path: Path) -> dict:
     }
 
 
+def compare(left_path: Path, right_path: Path) -> dict:
+    """Count exact cross-file overlaps, suitable for leakage preflight."""
+    leakage_fields = ("repo", "task", "commit", "patch")
+    right_values: dict[str, set[str]] = {field: set() for field in leakage_fields}
+    right_rows = 0
+    for record in _iter_jsonl(right_path):
+        right_rows += 1
+        fields = fingerprint(record)
+        for field in leakage_fields:
+            digest = fields["field_fingerprints"].get(field)
+            if digest:
+                right_values[field].add(digest)
+
+    left_rows = 0
+    unidentifiable_rows = 0
+    overlapping_rows: set[int] = set()
+    field_overlap_rows = {field: 0 for field in leakage_fields}
+    for fields in (fingerprint(record) for record in _iter_jsonl(left_path)):
+        left_rows += 1
+        identified = False
+        for field in leakage_fields:
+            digest = fields["field_fingerprints"].get(field)
+            if digest is None:
+                continue
+            identified = True
+            if digest in right_values[field]:
+                field_overlap_rows[field] += 1
+                overlapping_rows.add(left_rows)
+        if not identified:
+            unidentifiable_rows += 1
+
+    return {
+        "left_path": str(left_path),
+        "right_path": str(right_path),
+        "left_rows": left_rows,
+        "right_rows": right_rows,
+        "overlapping_left_rows": len(overlapping_rows),
+        "field_overlap_rows": field_overlap_rows,
+        "unidentifiable_left_rows": unidentifiable_rows,
+        "policy": "quarantine any left row sharing repo, task, commit, or patch; review unidentifiable rows",
+    }
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("jsonl", type=Path)
+    parser.add_argument("--against", type=Path, help="compare this JSONL file with another dataset or held-out set")
     args = parser.parse_args()
-    print(json.dumps(audit(args.jsonl), indent=2))
+    result = compare(args.jsonl, args.against) if args.against else audit(args.jsonl)
+    print(json.dumps(result, indent=2))

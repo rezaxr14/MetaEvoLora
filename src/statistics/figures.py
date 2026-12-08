@@ -47,7 +47,7 @@ def basis_difference(csv_path: Path, output: Path) -> None:
 
 
 if __name__ == "__main__":
-    project = Path("metaevolora") if Path("metaevolora").exists() else Path(".")
+    project = Path(".")
     root = project / "experiments/results"
     out = project / "paper/figures"
     operator_improvement(root / "operator_benchmark.csv", out / "operator_improvement.png")

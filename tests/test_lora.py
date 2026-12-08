@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from metaevolora.src.genetic.lora import (
+from src.genetic.lora import (
     AdapterSpec,
     crossover,
     mutate,

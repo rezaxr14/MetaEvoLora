@@ -5,8 +5,8 @@ packages or downloading model files:
 
 ```python
 import sys
-sys.path.insert(0, "/kaggle/input/metaevolora")  # adjust to the attached source location
-from metaevolora.src.kaggle_preflight import collect
+sys.path.insert(0, "/kaggle/input/metaevolora")  # set this to the attached repository root
+from src.kaggle_preflight import collect
 import json
 from pathlib import Path
 
@@ -20,7 +20,7 @@ print(json.dumps(manifest, indent=2))
 Alternatively, with the project root on `PYTHONPATH`:
 
 ```bash
-python -m metaevolora.src.kaggle_preflight --output /kaggle/working/kaggle_preflight.json
+python -m src.kaggle_preflight --output /kaggle/working/kaggle_preflight.json
 ```
 
 The report records package versions, CUDA and GPU details, and available disk

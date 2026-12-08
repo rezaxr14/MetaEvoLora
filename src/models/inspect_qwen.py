@@ -10,10 +10,15 @@ from pathlib import Path
 def inspect(model_id: str = "Qwen/Qwen3.5-2B") -> dict:
     try:
         from transformers import AutoConfig, AutoModelForCausalLM
+        from accelerate import init_empty_weights
     except ImportError as exc:
-        raise RuntimeError("install transformers and torch before model inspection") from exc
+        raise RuntimeError("install transformers, accelerate, and torch before model inspection") from exc
     config = AutoConfig.from_pretrained(model_id, trust_remote_code=True)
-    model = AutoModelForCausalLM.from_config(config, trust_remote_code=True)
+    # The inventory needs module structure and dimensions, not parameter values.
+    # Keep the randomly initialized model on meta to avoid allocating billions
+    # of parameters just to inspect layer names and projection shapes.
+    with init_empty_weights():
+        model = AutoModelForCausalLM.from_config(config, trust_remote_code=True)
     modules = []
     for name, module in model.named_modules():
         if hasattr(module, "in_features") and hasattr(module, "out_features"):

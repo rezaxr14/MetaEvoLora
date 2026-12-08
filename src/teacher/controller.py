@@ -9,8 +9,6 @@ from typing import Callable, Mapping
 
 import numpy as np
 
-from .sandbox import run_operator
-
 
 @dataclass
 class TeacherProposal:
@@ -38,12 +36,24 @@ class TeacherMemory:
 
 
 class TeacherController:
-    """Coordinates prompts and operator validation without assuming an API vendor."""
+    """Coordinate teacher prompts and isolated operator validation.
 
-    def __init__(self, memory: TeacherMemory, responder: Callable[[str], TeacherProposal] | None = None):
+    Operator execution is disabled unless an executor is supplied. Production
+    callers must use a process/container-isolated executor, not the in-process
+    NumPy preflight helper.
+    """
+
+    def __init__(
+        self,
+        memory: TeacherMemory,
+        responder: Callable[[str], TeacherProposal] | None = None,
+        operator_runner: Callable[[str, Mapping[str, tuple[np.ndarray, np.ndarray]]], dict] | None = None,
+    ):
         self.memory = memory
         self.memory.load()
         self.responder = responder
+        # This must be a process/container-isolated implementation in production.
+        self.operator_runner = operator_runner
 
     def build_prompt(self, *, generation: int, diagnostics: Mapping[str, object], failures: list[Mapping[str, object]]) -> str:
         context = {"generation": generation, "diagnostics": diagnostics, "failures": failures[-20:], "history": self.memory.entries[-20:]}
@@ -60,7 +70,9 @@ class TeacherController:
     def validate(self, proposal: TeacherProposal, factors: Mapping[str, tuple[np.ndarray, np.ndarray]]) -> dict:
         result = {"operator_name": proposal.operator_name, "hypothesis": proposal.hypothesis, "valid": False}
         try:
-            output = run_operator(proposal.operator_source, factors)
+            if self.operator_runner is None:
+                raise RuntimeError("operator execution disabled: configure an isolated operator runner")
+            output = self.operator_runner(proposal.operator_source, factors)
             result.update({"valid": True, "modules": sorted(output), "shapes": {name: [list(a.shape), list(b.shape)] for name, (a, b) in output.items()}})
         except Exception as exc:
             result["error"] = str(exc)

@@ -1,6 +1,6 @@
 # Synthetic pilot report
 
-- Input: `metaevolora/experiments/results/resumable_pilot.json`
+- Input: `experiments/results/resumable_pilot.json`
 - Generations: 3
 - Population size: 4
 - Seed: 1

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from metaevolora.src.genetic.lora import Adapter, crossover, mutate
+from src.genetic.lora import Adapter, crossover, mutate
 
 MUTATION_OPERATORS = {
     "gaussian": "factor-space Gaussian perturbation",

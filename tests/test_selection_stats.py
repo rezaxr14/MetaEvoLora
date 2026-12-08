@@ -2,9 +2,9 @@ import unittest
 from pathlib import Path
 import tempfile
 
-from metaevolora.src.genetic.selection import nsga2_select, pareto_front
-from metaevolora.src.statistics.bootstrap import paired_bootstrap
-from metaevolora.src.orchestration.runner import run
+from src.genetic.selection import nsga2_select, pareto_front
+from src.statistics.bootstrap import paired_bootstrap
+from src.orchestration.runner import run
 
 
 class SelectionStatsTest(unittest.TestCase):

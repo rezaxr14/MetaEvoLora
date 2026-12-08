@@ -13,8 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
-from metaevolora.operators.fixed.catalog import CROSSOVER_OPERATORS, MUTATION_OPERATORS, apply_crossover, apply_mutation
-from metaevolora.src.genetic.lora import AdapterSpec, random_adapter
+from operators.fixed.catalog import CROSSOVER_OPERATORS, MUTATION_OPERATORS, apply_crossover, apply_mutation
+from src.genetic.lora import AdapterSpec, random_adapter
 
 
 def distance(left, right) -> float:

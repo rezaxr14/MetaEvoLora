@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import math
 import subprocess
 import time
 from dataclasses import asdict, dataclass
@@ -33,7 +34,30 @@ def validate_patch(worktree: Path) -> tuple[bool, str]:
             return False, diff.stderr or diff.stdout
     except (FileNotFoundError, subprocess.TimeoutExpired):
         pass
-    for source in worktree.rglob("*.py"):
+    sources = None
+    try:
+        changed = subprocess.run(
+            ["git", "diff", "HEAD", "--name-only", "--diff-filter=ACMR", "--", "*.py"],
+            cwd=worktree,
+            text=True,
+            capture_output=True,
+            timeout=10,
+            check=True,
+        )
+        untracked = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard", "--", "*.py"],
+            cwd=worktree,
+            text=True,
+            capture_output=True,
+            timeout=10,
+            check=True,
+        )
+        names = set(changed.stdout.splitlines()) | set(untracked.stdout.splitlines())
+        sources = [worktree / name for name in sorted(names)]
+    except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        # Non-Git fixtures have no changed-file list, so retain the full-tree check.
+        sources = worktree.rglob("*.py")
+    for source in sources:
         try:
             compile(source.read_text(), str(source), "exec")
         except (OSError, SyntaxError) as exc:
@@ -42,6 +66,8 @@ def validate_patch(worktree: Path) -> tuple[bool, str]:
 
 
 def run_verifier(task_id: str, worktree: Path, command: Sequence[str], *, timeout_seconds: float = 60.0) -> TaskResult:
+    if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
+        raise ValueError("timeout_seconds must be finite and greater than zero")
     started = time.monotonic()
     patch_valid, patch_error = validate_patch(worktree)
     if not patch_valid:

@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from metaevolora.src.orchestration.operator_benchmark import run
+from src.orchestration.operator_benchmark import run
 
 
 class OperatorBenchmarkTest(unittest.TestCase):

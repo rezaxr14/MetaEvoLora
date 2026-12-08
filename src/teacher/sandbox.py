@@ -1,9 +1,11 @@
-"""Restricted execution wrapper for teacher-authored NumPy operators.
+"""Preflight runner for teacher-authored NumPy operators.
 
 The callable receives copied factor dictionaries and must return a copied
-factor dictionary. It has no imports, filesystem access, or network access.
-Production runs should execute this wrapper in a separate process with OS
-resource limits as well.
+factor dictionary. The AST checks are a guard against accidental unsupported
+syntax, not a security boundary: Python introspection and the exposed NumPy
+module can reach capabilities beyond the apparent builtins. Never execute
+untrusted proposals in the main process. Production runs require a separate
+process or container with OS resource limits and filesystem/network isolation.
 """
 
 from __future__ import annotations
@@ -34,4 +36,7 @@ def run_operator(source: str, factors: Mapping[str, tuple[np.ndarray, np.ndarray
     for name, (a, b) in result.items():
         if not isinstance(a, np.ndarray) or not isinstance(b, np.ndarray) or not np.isfinite(a).all() or not np.isfinite(b).all():
             raise ValueError(f"invalid result for {name}")
+        expected_a, expected_b = factors[name]
+        if a.shape != expected_a.shape or b.shape != expected_b.shape:
+            raise ValueError(f"invalid factor shape for {name}")
     return result

@@ -5,4 +5,4 @@
 - Which Qwen3.5 custom linear projections are compatible with PEFT without patches?
 - Which coding-agent harness can run on the target GPU and produce deterministic verifier outcomes?
 - Which datasets have repository, commit, issue, or patch overlap with held-out evaluation?
-- How much rank-preserving SVD projection changes offspring retention relative to direct factor crossover?
+- How do the synthetic retention and target-improvement tradeoffs for rank-preserving SVD projection transfer to real trained adapters and executable task fitness? (The current paired 50-seed synthetic result is summarized in `reports_svd_projection.md`.)

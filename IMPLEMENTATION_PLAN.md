@@ -4,16 +4,19 @@ This plan is the handoff for the next Codex session. The current repository cont
 
 ## 1. Reproduce the current state
 
-From the directory containing `metaevolora/`:
+From the repository root:
 
 ```bash
-PYTHONPATH=. python -m unittest discover -s metaevolora/tests -v
-PYTHONPATH=. python -m metaevolora.src.orchestration.operator_benchmark --seeds 50 --output metaevolora/experiments/results/operator_benchmark.csv
-PYTHONPATH=. python -m metaevolora.src.orchestration.basis_invariance --seeds 1000 --output metaevolora/experiments/results/basis_invariance.csv
-cd metaevolora/paper && tectonic -X compile main.tex
+PYTHONPATH=. python -m unittest discover -s tests -v
+PYTHONPATH=. python -m src.orchestration.operator_benchmark --seeds 50 --output experiments/results/operator_benchmark.csv
+PYTHONPATH=. python -m src.orchestration.basis_invariance --seeds 1000 --output experiments/results/basis_invariance.csv
+cd paper && tectonic -X compile main.tex
 ```
 
 The CPU path requires NumPy and Matplotlib. The project does not require a GPU for these checks.
+If Tectonic's bundle is not cached and its relay is unavailable, the current
+manuscript also compiles with `pdflatex -interaction=nonstopmode -halt-on-error
+main.tex`; run it from `paper/` so the relative figure paths resolve.
 
 ## 2. Establish the GPU runtime
 

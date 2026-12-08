@@ -1,9 +1,11 @@
 import tempfile
+import subprocess
 import unittest
+import math
 from pathlib import Path
 
-from metaevolora.src.agent.trace import RolloutTrace
-from metaevolora.src.evaluation.verifier import run_verifier
+from src.agent.trace import RolloutTrace
+from src.evaluation.verifier import run_verifier
 
 
 class VerifierTraceTest(unittest.TestCase):
@@ -25,11 +27,37 @@ class VerifierTraceTest(unittest.TestCase):
             self.assertFalse(result.passed)
             self.assertTrue(result.timed_out)
 
+    def test_invalid_timeout_limits_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            worktree = Path(directory)
+            for timeout in (0, -1, math.nan, math.inf):
+                with self.subTest(timeout=timeout):
+                    with self.assertRaises(ValueError):
+                        run_verifier("invalid-timeout", worktree, ["python", "-c", "pass"], timeout_seconds=timeout)
+
     def test_syntax_error_is_patch_failure(self):
         with tempfile.TemporaryDirectory() as directory:
             worktree = Path(directory)
             (worktree / "broken.py").write_text("def broken(:\n")
             result = run_verifier("t3", worktree, ["python", "-c", "print('never')"])
+            self.assertFalse(result.passed)
+            self.assertFalse(result.patch_valid)
+
+    def test_git_worktree_only_compiles_changed_python_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            worktree = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=worktree, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=worktree, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=worktree, check=True)
+            (worktree / "unchanged.py").write_text("def invalid(:\n")
+            subprocess.run(["git", "add", "unchanged.py"], cwd=worktree, check=True)
+            subprocess.run(["git", "commit", "-qm", "baseline"], cwd=worktree, check=True)
+            (worktree / "changed.py").write_text("value = 1\n")
+            result = run_verifier("t4", worktree, ["python", "-c", "print('ok')"], timeout_seconds=2)
+            self.assertTrue(result.passed)
+
+            (worktree / "changed.py").write_text("def broken(:\n")
+            result = run_verifier("t5", worktree, ["python", "-c", "print('never')"], timeout_seconds=2)
             self.assertFalse(result.passed)
             self.assertFalse(result.patch_valid)
 

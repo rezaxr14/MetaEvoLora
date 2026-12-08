@@ -1,6 +1,7 @@
 import unittest
+import math
 
-from metaevolora.src.orchestration.budget import ExperimentBudget
+from src.orchestration.budget import ExperimentBudget
 
 
 class BudgetTest(unittest.TestCase):
@@ -17,4 +18,23 @@ class BudgetTest(unittest.TestCase):
             budget.add(unknown=1)
         with self.assertRaises(ValueError):
             budget.add(gpu_hours=-1)
+
+    def test_rejects_nonfinite_values_without_partial_update(self):
+        budget = ExperimentBudget()
+        with self.assertRaises(ValueError):
+            budget.add(candidate_adapters=3, gpu_hours=math.nan)
+        self.assertEqual(budget.candidate_adapters, 0)
+        with self.assertRaises(ValueError):
+            budget.add(gpu_hours=math.inf)
+        with self.assertRaises(ValueError):
+            budget.exceeds({"gpu_hours": math.nan})
+
+    def test_rejects_non_budget_attributes_and_invalid_limits(self):
+        budget = ExperimentBudget()
+        with self.assertRaises(KeyError):
+            budget.add(add=1)
+        with self.assertRaises(KeyError):
+            budget.exceeds({"to_dict": 0})
+        with self.assertRaises(ValueError):
+            budget.exceeds({"candidate_adapters": -1})
 

@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from metaevolora.src.orchestration.basis_invariance import run
+from src.orchestration.basis_invariance import run
 
 
 class BasisInvarianceTest(unittest.TestCase):
