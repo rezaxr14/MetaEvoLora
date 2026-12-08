@@ -8,6 +8,8 @@ the same pure array operations when the model environment is available.
 
 from __future__ import annotations
 
+import math
+from numbers import Integral, Real
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, Mapping, MutableMapping, Optional, Sequence, Tuple
 
@@ -23,6 +25,14 @@ class AdapterSpec:
     rank: int
     alpha: float
     dropout: float = 0.05
+
+    def __post_init__(self) -> None:
+        if isinstance(self.rank, bool) or not isinstance(self.rank, Integral) or self.rank <= 0:
+            raise ValueError("rank must be a positive integer")
+        if isinstance(self.alpha, bool) or not isinstance(self.alpha, Real) or not math.isfinite(self.alpha) or self.alpha <= 0:
+            raise ValueError("alpha must be finite and greater than zero")
+        if isinstance(self.dropout, bool) or not isinstance(self.dropout, Real) or not math.isfinite(self.dropout) or not 0 <= self.dropout < 1:
+            raise ValueError("dropout must be finite and in [0, 1)")
 
 
 @dataclass
@@ -51,18 +61,28 @@ def validate_adapter(adapter: Adapter, *, atol: float = 1e-6) -> None:
     rank = adapter.spec.rank
     if rank <= 0:
         raise ValueError("rank must be positive")
+    if not math.isfinite(adapter.spec.alpha) or adapter.spec.alpha <= 0:
+        raise ValueError("alpha must be finite and greater than zero")
+    if not math.isfinite(adapter.spec.dropout) or not 0 <= adapter.spec.dropout < 1:
+        raise ValueError("dropout must be finite and in [0, 1)")
     for name, (a, b) in adapter.factors.items():
+        if not isinstance(name, str) or not name:
+            raise ValueError("module names must be non-empty strings")
         if a.ndim != 2 or b.ndim != 2:
             raise ValueError(f"{name}: factors must be matrices")
+        if min(a.shape) <= 0 or min(b.shape) <= 0:
+            raise ValueError(f"{name}: factor dimensions must be positive")
         if a.shape[0] != rank or b.shape[1] != rank:
             raise ValueError(f"{name}: factor rank does not match spec")
+        if not np.issubdtype(a.dtype, np.floating) or not np.issubdtype(b.dtype, np.floating):
+            raise ValueError(f"{name}: factors must use floating-point dtypes")
         if not np.isfinite(a).all() or not np.isfinite(b).all():
             raise ValueError(f"{name}: non-finite tensor value")
-        if adapter.spec.dropout < 0 or adapter.spec.dropout >= 1:
-            raise ValueError("dropout must be in [0, 1)")
 
 
 def random_adapter(module_shapes: Mapping[str, Tuple[int, int]], spec: AdapterSpec, seed: int) -> Adapter:
+    if any(not isinstance(name, str) or not name or min(shape) <= 0 for name, shape in module_shapes.items()):
+        raise ValueError("module names and dimensions must be non-empty and positive")
     rng = np.random.default_rng(seed)
     factors = {
         name: (
@@ -91,10 +111,6 @@ def _from_effective(effective: Array, rank: int) -> Factors:
     return a, b
 
 
-def _canonical_factors(a: Array, b: Array) -> Factors:
-    return _from_effective(b @ a, a.shape[0])
-
-
 def mutate(
     parent: Adapter,
     kind: str,
@@ -105,6 +121,10 @@ def mutate(
 ) -> Adapter:
     """Apply one fixed mutation operator and preserve LoRA rank."""
     validate_adapter(parent)
+    if isinstance(sigma, bool) or not isinstance(sigma, Real) or not math.isfinite(sigma) or sigma < 0:
+        raise ValueError("sigma must be finite and non-negative")
+    if isinstance(fraction, bool) or not isinstance(fraction, Real) or not math.isfinite(fraction) or not 0 <= fraction <= 1:
+        raise ValueError("fraction must be finite and in [0, 1]")
     rng = np.random.default_rng(seed)
     child = parent.clone(seed=seed)
     selected = _module_subset(parent.factors, fraction, rng)
@@ -166,8 +186,8 @@ def crossover(
     validate_adapter(right)
     if left.spec != right.spec or left.factors.keys() != right.factors.keys():
         raise ValueError("parents must have matching specs and modules")
-    if not 0 <= mix <= 1:
-        raise ValueError("mix must be in [0, 1]")
+    if isinstance(mix, bool) or not isinstance(mix, Real) or not math.isfinite(mix) or not 0 <= mix <= 1:
+        raise ValueError("mix must be finite and in [0, 1]")
     rng = np.random.default_rng(seed)
     child = left.clone(seed=seed)
     for name, (la, lb) in left.factors.items():
