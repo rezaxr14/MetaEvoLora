@@ -50,6 +50,7 @@ Updated 2026-12-08.
 - Figure generation now validates CSV schemas and balanced seed coverage, rejects duplicate/non-finite rows, and replaces image outputs atomically.
 - Expanded the synthetic fixed-operator diagnostic to 100 seeds and regenerated its CSV report, manuscript table source, and review figure; model-backed claims remain unchanged.
 - The manuscript table generator now rejects duplicated/unbalanced rows, inconsistent operators, non-finite measurements, and inconsistent improvement calculations before atomically writing CSV and LaTeX outputs.
+- Added a fail-closed Linux Bubblewrap operator runner with network/PID/user namespaces, a minimal read-only runtime mount, private input/output mounts, array validation, wall-clock and resource limits; Kaggle namespace availability remains to be confirmed.
 
 ## In progress
 

@@ -83,6 +83,7 @@ Required order:
 3. Give the teacher only approved tensors, diagnostics, training data, and released experiment results.
 4. Persist every proposal, source program, validation result, and outcome.
 5. Enforce API-call, token, storage, and GPU-hour budgets.
+6. Use `BubblewrapOperatorRunner` for teacher-authored operator execution only if Kaggle supports the required user, PID, and network namespaces; it fails closed otherwise. Record the sandbox/runtime version and limits in the run manifest.
 
 ## 8. Analyze and write
 

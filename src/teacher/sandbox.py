@@ -4,8 +4,9 @@ The callable receives copied factor dictionaries and must return a copied
 factor dictionary. The AST checks are a guard against accidental unsupported
 syntax, not a security boundary: Python introspection and the exposed NumPy
 module can reach capabilities beyond the apparent builtins. Never execute
-untrusted proposals in the main process. Production runs require a separate
-process or container with OS resource limits and filesystem/network isolation.
+untrusted proposals in the main process. Use ``BubblewrapOperatorRunner`` for
+Linux execution with namespace and resource isolation, or a separately
+reviewed container runner.
 """
 
 from __future__ import annotations
