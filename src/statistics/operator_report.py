@@ -33,6 +33,20 @@ def render(path: Path, *, bootstrap_samples: int = 5000, seed: int = 2026) -> st
         mean, low, high = bootstrap_mean_ci(
             improvements, seed=seed + index, samples=bootstrap_samples
         )
+        summaries.append(
+            {
+                "family": str(rows[0]["family"]),
+                "operator": operator,
+                "mean": mean,
+                "low": low,
+                "high": high,
+                "sd": statistics.stdev(improvements) if len(improvements) > 1 else 0.0,
+                "positive": sum(value > 0 for value in improvements) / len(improvements),
+                "retention": statistics.mean(float(row["retention"]) for row in rows),
+                "time": statistics.mean(float(row["elapsed_seconds"]) for row in rows),
+                "n": len(rows),
+            }
+        )
     by_seed_and_operator = {
         (int(row["seed"]), operator): float(row["improvement"])
         for operator, rows in grouped.items()
@@ -71,20 +85,6 @@ def render(path: Path, *, bootstrap_samples: int = 5000, seed: int = 2026) -> st
                     "high": high,
                 }
             )
-        summaries.append(
-            {
-                "family": str(rows[0]["family"]),
-                "operator": operator,
-                "mean": mean,
-                "low": low,
-                "high": high,
-                "sd": statistics.stdev(improvements) if len(improvements) > 1 else 0.0,
-                "positive": sum(value > 0 for value in improvements) / len(improvements),
-                "retention": statistics.mean(float(row["retention"]) for row in rows),
-                "time": statistics.mean(float(row["elapsed_seconds"]) for row in rows),
-                "n": len(rows),
-            }
-        )
     summaries.sort(key=lambda row: (-float(row["mean"]), str(row["operator"])))
 
     lines = [

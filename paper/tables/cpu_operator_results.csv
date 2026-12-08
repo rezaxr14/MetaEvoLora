@@ -1,8 +1,16 @@
-experiment,operator,seeds,mean_improvement,sd_improvement,mean_retention,interpretation
-synthetic_tensor,factor_interpolation,50,4.7865716e-07,9.7932457e-08,0.629915,stable direct factor baseline
-synthetic_tensor,effective_interpolation,50,3.5436574e-07,8.3100413e-08,0.724986,effective-space rank-truncated crossover
-synthetic_tensor,svd_subspace,50,3.5436574e-07,8.3100413e-08,0.724986,SVD effective-space crossover
-synthetic_tensor,extrapolative,50,-3.3199345e-06,5.7238305e-07,0.0,destructive in this diagnostic
-basis_invariance,factor_interpolation,1000,,0.009176930311,,basis dependent
-basis_invariance,effective_interpolation,1000,,1.518651985e-09,,invariant up to floating point error
-basis_invariance,svd_subspace,1000,,1.518651985e-09,,invariant up to floating point error
+experiment,family,operator,seeds,mean_improvement,ci95_low,ci95_high,sd_improvement,positive_seed_rate,mean_retention,mean_time_seconds,invariance_mean_difference,invariance_median_difference,invariance_max_difference,interpretation
+synthetic_tensor,mutation,gaussian,50,-3.558078606147319e-07,-3.8733840682425577e-07,-3.257275492387635e-07,1.1218317481413878e-07,0.0,0.7143190175782324,0.00010880957999006568,,,,synthetic tensor-space metric only
+synthetic_tensor,mutation,layer_selective,50,-1.1308082321193069e-07,-1.2915572693827926e-07,-9.75110193053297e-08,5.7282819152158606e-08,0.02,0.908261161876597,8.037815998704901e-05,,,,synthetic tensor-space metric only
+synthetic_tensor,mutation,component_masking,50,2.0006360614388542e-07,1.7248804923042371e-07,2.302355092353991e-07,1.034509074843926e-07,1.0,0.8458086825852024,0.0006703586600065137,,,,synthetic tensor-space metric only
+synthetic_tensor,mutation,svd_singular_value,50,4.268656539352378e-10,-8.812006342395761e-10,1.6546262315841878e-09,4.649776310616125e-09,0.56,0.9999511549373415,0.0004154243000084534,,,,synthetic tensor-space metric only
+synthetic_tensor,mutation,subspace_rotation,50,-3.558078765308892e-07,-3.876099285093915e-07,-3.2431424756396155e-07,1.1218316789714178e-07,0.0,0.7143190184444107,0.000295511199997236,,,,synthetic tensor-space metric only
+synthetic_tensor,mutation,adaptive_magnitude,50,-2.449417024763534e-10,-8.579120560625598e-10,3.6205557307766863e-10,2.2214711092671796e-09,0.44,0.9997949536178606,0.0001455910999925436,,,,synthetic tensor-space metric only
+synthetic_tensor,crossover,factor_interpolation,50,4.78657160556395e-07,4.51848054808579e-07,5.048126714086719e-07,9.892672105997253e-08,1.0,0.6299146454056733,9.443872000474584e-05,,,,synthetic tensor-space metric only
+synthetic_tensor,crossover,module_selective,50,-2.2171207092469559e-10,-3.262579144802657e-08,3.010118689417137e-08,1.1503251157919346e-07,0.44,0.5164427967920062,6.317756000044027e-05,,,,synthetic tensor-space metric only
+synthetic_tensor,crossover,effective_interpolation,50,3.543657419413648e-07,3.3110703054717304e-07,3.772836162454496e-07,8.394409338246881e-08,1.0,0.7249860673677715,0.0002589029000046139,,,,synthetic tensor-space metric only
+synthetic_tensor,crossover,svd_subspace,50,3.543657419413648e-07,3.3026025084836877e-07,3.7683921490838655e-07,8.394409338246881e-08,1.0,0.7249860673677715,0.00025398238000434503,,,,synthetic tensor-space metric only
+synthetic_tensor,crossover,dare_merge,50,2.186500182688178e-08,-6.984345077398751e-09,5.136491742518954e-08,1.049166165134697e-07,0.6,0.26592614030108885,8.596923999675709e-05,,,,synthetic tensor-space metric only
+synthetic_tensor,crossover,extrapolative,50,-3.3199344943568577e-06,-3.481637764195966e-06,-3.1623911986571333e-06,5.78194195989981e-07,0.0,0.0,6.59634999942682e-05,,,,synthetic tensor-space metric only
+basis_invariance,crossover,factor_interpolation,1000,,,,,,,,0.00917693031074888,0.00915683817956204,0.014067327138500415,effective offspring difference under equivalent factor bases
+basis_invariance,crossover,effective_interpolation,1000,,,,,,,,1.518651985388253e-09,1.4704860107350726e-09,1.8944739110793307e-08,effective offspring difference under equivalent factor bases
+basis_invariance,crossover,svd_subspace,1000,,,,,,,,1.518651985388253e-09,1.4704860107350726e-09,1.8944739110793307e-08,effective offspring difference under equivalent factor bases
