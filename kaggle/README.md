@@ -50,6 +50,30 @@ rejects missing, malformed, or decreasing snapshots rather than resetting
 counters silently. The controller must still reconcile each task trace with
 its run-level state before scheduling another attempt.
 
+## Dataset split materialization
+
+After licensing/provenance review and row-level schema inspection, convert the
+approved pilot rows and held-out benchmark rows to JSONL. Preserve the source
+revision and file hashes. Then run the repository-disjoint splitter to a new
+output directory:
+
+```bash
+PYTHONPATH=/kaggle/input/metaevolora python -m src.data_splits \
+  /kaggle/working/materialized/openhands_pilot.jsonl \
+  /kaggle/working/data/manifests/openhands_pilot_seed0 \
+  --seed 0 \
+  --against /kaggle/working/materialized/heldout_benchmarks.jsonl
+```
+
+The held-out comparison fails closed if any candidate row shares a normalized
+repository, task, commit, or patch with the held-out file. This policy also
+blocks a repository appearing on both sides. The output directory must not
+already exist. Preserve its split JSONL files, row-assignment index, and
+`manifest.json`; the manifest records input/output hashes, repository
+assignments, actual split proportions, deviations from requested proportions,
+and the quarantined fraction. Review quarantined rows and keep all split
+artifacts under `/kaggle/working` for download.
+
 Keep experiment outputs under `/kaggle/working` so they can be downloaded or
 saved from the notebook after a session. Treat `/kaggle/temp` and other scratch
 locations as ephemeral. Do not install a new Torch build until the preflight

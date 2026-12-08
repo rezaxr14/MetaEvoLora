@@ -85,6 +85,7 @@ Updated 2026-12-08.
 - Added an offline Transformers-default Qwen3.5 module inventory mode that runs on meta tensors without downloading weights. Transformers 5.27.0's default config contains 32 text layers, 248 text linear projections, and 110 vision linear projections. Its output is explicitly marked as package defaults, not the target 2B checkpoint inventory.
 - Added a deterministic report generator for the parameter cost per LoRA rank by default-config text projection and block family, plus family and overall totals; it does not assume a rank or claim target-checkpoint counts.
 - Extended the repository-disjoint split manifest schema to record realized split proportions, deviations from requested ratios, and the quarantined fraction after repository grouping.
+- Added a Kaggle handoff example with complete splitter arguments and documented the strict repository-level held-out overlap policy and emitted files.
 - The current operator implementation is a research baseline. It does not claim faithful reproduction of PopuLoRA, EvoPref, or any other paper until their full methods and code are checked.
 - Teacher API identifiers and endpoints are intentionally unresolved until the execution environment exposes them.
 - Direct arXiv/ACL/Crossref requests remain blocked, so some bibliography metadata is still flagged. DARWIN v2 and OPAL software repositories were independently inspected through GitHub at pinned commits; this does not replace verification of full paper metadata or experiments.
