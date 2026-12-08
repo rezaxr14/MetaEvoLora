@@ -59,6 +59,7 @@ Updated 2026-12-08.
 - Ran a 100-seed CPU sweep over seven invertible basis condition numbers and three crossover operators (2,100 rows); factor interpolation became increasingly representation-sensitive, while effective/SVD crossover differences stayed near input reconstruction precision. Added a generated table and figure; results remain synthetic tensor diagnostics only.
 - Rebuilt the manuscript with the condition-sweep results and review figures. With the contents set to section depth, the compiled PDF is 37 pages total: approximately 28 pages of main text and appendices, two reference pages, then a four-page gallery excluded from the approximately 30-page manuscript target; the final LaTeX pass has no undefined citation/reference warnings.
 - Added a CPU artifact-manifest generator covering source scripts, experiment CSVs, summary tables, figures, bibliography audit, runtime versions, source commit, and the compiled paper.
+- Inspected the public PopuLoRA work-in-progress implementation at pinned commit `f6d12af816e303cc5049d0eae88cdced6cca13b8`; recorded its teacher/student population abstraction and fixed operator registry as software evidence, separate from the paper's primary methods and results.
 - Added a reproducible 100-seed mutation-operator interval figure to the end-of-paper review gallery, plus a List of Figures for navigation; the compiled manuscript is 37 pages total and the gallery remains outside the approximately 30-page text target.
 
 ## In progress

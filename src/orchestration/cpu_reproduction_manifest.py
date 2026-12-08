@@ -43,6 +43,7 @@ ARTIFACTS = (
     "paper/figures/experiment_matrix.png",
     "paper/references.bib",
     "research/novelty_audit.md",
+    "research/related_work_matrix.csv",
     "paper/main.pdf",
 )
 
