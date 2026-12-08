@@ -49,3 +49,4 @@
 - Hardened bootstrap helpers so malformed or non-finite analysis inputs stop with actionable errors instead of producing invalid intervals.
 - Added input validation to Pareto-front, crowding-distance, and NSGA-II selection so missing/non-finite objectives fail clearly and selection size remains an integer count.
 - Hardened trace recording against reserved-field overrides and incomplete writes, with strict JSON serialization for finite numeric values.
+- Updated the executable verifier to avoid unbounded in-memory output capture and clean up descendant processes on POSIX timeout.

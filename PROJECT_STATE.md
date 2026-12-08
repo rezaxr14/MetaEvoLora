@@ -35,6 +35,7 @@ Updated 2026-12-08.
 - Hardened bootstrap analysis inputs to reject invalid sample counts, confidence levels, non-finite values, and mismatched paired observations.
 - Hardened Pareto and crowding selection to validate objective definitions and finite fitness values, and to reject fractional population sizes.
 - Structured rollout traces now protect reserved event fields, reject non-finite JSON values, and write records atomically.
+- Verifier subprocess handling now streams only bounded stdout/stderr tails and kills the entire process group on POSIX timeouts.
 
 ## In progress
 
