@@ -81,15 +81,37 @@ def validate_adapter(adapter: Adapter, *, atol: float = 1e-6) -> None:
 
 
 def random_adapter(module_shapes: Mapping[str, Tuple[int, int]], spec: AdapterSpec, seed: int) -> Adapter:
-    if any(not isinstance(name, str) or not name or min(shape) <= 0 for name, shape in module_shapes.items()):
-        raise ValueError("module names and dimensions must be non-empty and positive")
+    if not isinstance(module_shapes, Mapping):
+        raise ValueError("module_shapes must be a mapping")
+    if not isinstance(spec, AdapterSpec):
+        raise ValueError("spec must be an AdapterSpec")
+    if isinstance(seed, bool) or not isinstance(seed, Integral):
+        raise ValueError("seed must be an integer")
+    normalized_shapes: dict[str, tuple[int, int]] = {}
+    for name, shape in module_shapes.items():
+        if not isinstance(name, str) or not name:
+            raise ValueError("module names must be non-empty strings")
+        if not isinstance(shape, (tuple, list)) or len(shape) != 2:
+            raise ValueError(f"{name}: module shape must contain output and input dimensions")
+        out_dim, in_dim = shape
+        if any(
+            isinstance(dimension, bool)
+            or not isinstance(dimension, Integral)
+            or dimension <= 0
+            for dimension in (out_dim, in_dim)
+        ):
+            raise ValueError(f"{name}: module dimensions must be positive integers")
+        normalized_shapes[name] = (int(out_dim), int(in_dim))
+    if not normalized_shapes:
+        raise ValueError("module_shapes must contain at least one module")
+    seed = int(seed)
     rng = np.random.default_rng(seed)
     factors = {
         name: (
             rng.normal(0.0, 0.02, size=(spec.rank, in_dim)).astype(np.float32),
             rng.normal(0.0, 0.02, size=(out_dim, spec.rank)).astype(np.float32),
         )
-        for name, (out_dim, in_dim) in module_shapes.items()
+        for name, (out_dim, in_dim) in normalized_shapes.items()
     }
     adapter = Adapter(factors, spec, seed)
     validate_adapter(adapter)
