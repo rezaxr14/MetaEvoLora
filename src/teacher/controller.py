@@ -126,6 +126,7 @@ class TeacherController:
         try:
             if self.operator_runner is None:
                 raise RuntimeError("operator execution disabled: configure an isolated operator runner")
+            self._validate_factor_input(factors)
             describe_runner = getattr(self.operator_runner, "manifest", None)
             if callable(describe_runner):
                 runner_manifest = describe_runner()
@@ -145,6 +146,34 @@ class TeacherController:
             result["error"] = str(exc)
         self.memory.append({"proposal": asdict(proposal), "validation": result})
         return result
+
+    @staticmethod
+    def _validate_factor_input(
+        factors: Mapping[str, tuple[np.ndarray, np.ndarray]],
+    ) -> None:
+        if not isinstance(factors, Mapping) or not factors:
+            raise ValueError("operator input must be a non-empty factor mapping")
+        expected_rank = None
+        for name, pair in factors.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("operator input contains an invalid module name")
+            if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+                raise ValueError(f"invalid factor pair for {name}")
+            a, b = pair
+            if any(not isinstance(value, np.ndarray) for value in (a, b)):
+                raise ValueError(f"factors must be NumPy arrays for {name}")
+            if any(value.ndim != 2 or min(value.shape) < 1 for value in (a, b)):
+                raise ValueError(f"factors must be non-empty matrices for {name}")
+            if any(not np.issubdtype(value.dtype, np.floating) for value in (a, b)):
+                raise ValueError(f"factors must use floating-point dtypes for {name}")
+            if not np.isfinite(a).all() or not np.isfinite(b).all():
+                raise ValueError(f"non-finite factor value for {name}")
+            rank = a.shape[0]
+            if b.shape[1] != rank:
+                raise ValueError(f"A/B rank mismatch for {name}")
+            if expected_rank is not None and rank != expected_rank:
+                raise ValueError("operator input modules must use one shared LoRA rank")
+            expected_rank = rank
 
     @staticmethod
     def _validate_runner_output(

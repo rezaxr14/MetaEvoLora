@@ -29,6 +29,8 @@ ARTIFACTS = (
     "src/genetic/torch_adapter.py",
     "src/models/inspect_qwen.py",
     "src/models/summarize_qwen_inventory.py",
+    "src/teacher/controller.py",
+    "src/teacher/bubblewrap_runner.py",
     "src/data_audit.py",
     "src/data_splits.py",
     "paper/generate_tables.py",

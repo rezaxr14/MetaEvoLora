@@ -31,6 +31,7 @@ Updated 2026-12-08.
 - Hardened the CPU adapter API to reject invalid rank, alpha, dropout, factor dimensions/dtypes, and non-finite or out-of-range mutation/crossover parameters before tensor operations.
 - Tightened compute-budget accounting so discrete counts accept only whole-number values and all initialized counters/limits are validated for type, finiteness, and non-negativity.
 - Teacher-controller postconditions now independently verify runner output keys, factor pairs, shapes, floating dtypes, and finiteness; injected runners receive copies of the input factors.
+- The teacher controller now also validates input factor mappings before invoking an operator runner: module keys, non-empty matrix shapes, floating dtypes, finite values, and a shared A/B rank are required. This change has only had syntax compilation; runtime behavior remains unverified.
 - Made the synthetic pilot checkpoint resumable with the actual NumPy generator state, archived records, configuration checks, atomic writes, and deterministic migration from the earlier checkpoint format.
 - Checkpoint restore now validates saved population length, adapter module keys, factor dimensions, dtypes, and tensor finiteness against the run configuration.
 - Hardened bootstrap analysis inputs to reject invalid sample counts, confidence levels, non-finite values, and mismatched paired observations.
