@@ -56,6 +56,16 @@ class Adapter:
 
 
 def validate_adapter(adapter: Adapter, *, atol: float = 1e-6) -> None:
+    if not isinstance(adapter, Adapter):
+        raise ValueError("adapter must be an Adapter")
+    if not isinstance(adapter.spec, AdapterSpec):
+        raise ValueError("adapter spec must be an AdapterSpec")
+    if isinstance(adapter.seed, bool) or not isinstance(adapter.seed, Integral):
+        raise ValueError("adapter seed must be an integer")
+    if not isinstance(adapter.metadata, dict):
+        raise ValueError("adapter metadata must be a dictionary")
+    if not isinstance(adapter.factors, Mapping):
+        raise ValueError("adapter factors must be a mapping")
     if not adapter.factors:
         raise ValueError("adapter has no modules")
     rank = adapter.spec.rank
@@ -65,9 +75,14 @@ def validate_adapter(adapter: Adapter, *, atol: float = 1e-6) -> None:
         raise ValueError("alpha must be finite and greater than zero")
     if not math.isfinite(adapter.spec.dropout) or not 0 <= adapter.spec.dropout < 1:
         raise ValueError("dropout must be finite and in [0, 1)")
-    for name, (a, b) in adapter.factors.items():
+    for name, pair in adapter.factors.items():
         if not isinstance(name, str) or not name:
             raise ValueError("module names must be non-empty strings")
+        if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+            raise ValueError(f"{name}: factors must contain a pair of matrices")
+        a, b = pair
+        if not isinstance(a, np.ndarray) or not isinstance(b, np.ndarray):
+            raise ValueError(f"{name}: factors must be NumPy arrays")
         if a.ndim != 2 or b.ndim != 2:
             raise ValueError(f"{name}: factors must be matrices")
         if min(a.shape) <= 0 or min(b.shape) <= 0:
@@ -253,10 +268,21 @@ class AdapterArchive:
 
     def add(self, adapter: Adapter, fitness: Mapping[str, float], generation: int) -> None:
         validate_adapter(adapter)
+        if isinstance(generation, bool) or not isinstance(generation, Integral) or generation < 0:
+            raise ValueError("generation must be a non-negative integer")
+        if not isinstance(fitness, Mapping) or not fitness:
+            raise ValueError("fitness must be a non-empty mapping")
+        normalized_fitness = {}
+        for name, value in fitness.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("fitness metric names must be non-empty strings")
+            if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(value):
+                raise ValueError(f"fitness metric {name} must be finite and numeric")
+            normalized_fitness[name] = float(value)
         self.records.append({
-            "seed": adapter.seed,
-            "generation": generation,
-            "fitness": dict(fitness),
+            "seed": int(adapter.seed),
+            "generation": int(generation),
+            "fitness": normalized_fitness,
             "metadata": dict(adapter.metadata),
             "modules": sorted(adapter.factors),
         })
