@@ -28,6 +28,7 @@ Updated 2026-12-08.
 - Added a result-table generator and corrected the aggregate report generator, which previously emitted only one operator per family.
 - Made the fixed `subspace_rotation` mutation and `svd_subspace` crossover distinct operations, then reran the 50-seed synthetic benchmark and 1,000-seed basis-invariance diagnostic. Updated reports, machine-readable tables, figures, and the paper from those reruns.
 - Hardened the CPU adapter API to reject invalid rank, alpha, dropout, factor dimensions/dtypes, and non-finite or out-of-range mutation/crossover parameters before tensor operations.
+- Tightened compute-budget accounting so discrete counts accept only whole-number values and all initialized counters/limits are validated for type, finiteness, and non-negativity.
 
 ## In progress
 
