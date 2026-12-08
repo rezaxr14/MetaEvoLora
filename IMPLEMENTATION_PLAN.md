@@ -30,7 +30,7 @@ main.tex`; run it from `paper/` so the relative figure paths resolve.
    - Run `src/kaggle_preflight.py` first and preserve its output under `/kaggle/working`; it does not access credentials.
 2. Install a matching CPU or CUDA Torch wheel. Avoid the default PyPI Torch package when it pulls unnecessary CUDA runtimes.
 3. Install `transformers`, `peft`, `accelerate`, `datasets`, and `huggingface_hub`.
-4. Run `src/models/inspect_qwen.py Qwen/Qwen3.5-2B` and save the resulting manifest.
+4. Resolve the public model's immutable revision with `huggingface_hub.model_info("Qwen/Qwen3.5-2B").sha`, record that SHA, and run `src/models/inspect_qwen.py Qwen/Qwen3.5-2B --revision <40-character-commit>`. The inspector uses native Transformers classes, disables remote code, and builds on meta tensors without loading weights.
 5. Record the exact model revision, package versions, hardware, and environment variables in a new run manifest.
 
 ## 3. Validate Qwen3.5 LoRA compatibility
@@ -49,11 +49,12 @@ format before using it for model-backed experiments; it does not replace that
 compatibility work.
 For a no-download preliminary source inventory, run
 `python -m src.models.inspect_qwen --local-default`; its manifest is not a
-replacement for `inspect_qwen.py Qwen/Qwen3.5-2B` with the exact checkpoint
-configuration available. `python -m src.models.summarize_qwen_inventory`
-turns that inventory into rank-linear trainable-parameter costs per
-projection and attention/MLP family; these remain package-default planning
-values until the exact checkpoint config is inspected.
+replacement for the pinned checkpoint inspection. The exact command rejects
+mutable revision names and records the model revision, library versions, and
+module inventory. `python -m src.models.summarize_qwen_inventory` turns an
+inventory into rank-linear trainable-parameter costs per projection and
+attention/MLP family; package-default values remain planning estimates until
+the exact checkpoint config is inspected.
 
 ## 4. Audit and materialize data
 

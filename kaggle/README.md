@@ -38,6 +38,8 @@ weights. `QWEN35_MODEL_REVISION` must be the full 40-character commit SHA shown
 for the model repository; mutable names such as `main` are rejected.
 
 ```bash
+export QWEN35_MODEL_REVISION="$(python -c 'from huggingface_hub import model_info; print(model_info("Qwen/Qwen3.5-2B").sha)')"
+printf 'Pinned Qwen3.5-2B revision: %s\n' "$QWEN35_MODEL_REVISION"
 PYTHONPATH=/kaggle/input/metaevolora python -m src.models.inspect_qwen \
   Qwen/Qwen3.5-2B \
   --revision "$QWEN35_MODEL_REVISION" \
