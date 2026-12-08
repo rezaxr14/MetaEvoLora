@@ -158,9 +158,15 @@ def inject_adapter(
             adapter.spec,
             a_factor,
             b_factor,
-            freeze_base=freeze_base,
+            # Defer base-layer mutation until every candidate wrapper has
+            # been constructed successfully, keeping failed injection atomic.
+            freeze_base=False,
         )
         replacements.append((parent, leaf, wrapper))
+    if freeze_base:
+        for _, _, wrapper in replacements:
+            for parameter in wrapper.base_layer.parameters():
+                parameter.requires_grad_(False)
     for parent, leaf, wrapper in replacements:
         _set_child(parent, leaf, wrapper)
     return model

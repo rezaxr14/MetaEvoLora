@@ -98,3 +98,4 @@
 - Added pre-execution factor validation in `TeacherController` so an operator runner receives only non-empty finite floating-point matrices with matching A/B and shared module ranks.
 - The controller validation change received Python syntax compilation and `git diff --check`; no tests were run.
 - Improved run-ledger crash durability: after writing and syncing the temporary JSON file, atomic replacement now also fsyncs the containing directory so the rename is durable on filesystems that support directory fsync. This change received syntax compilation and `git diff --check` only; runtime tests were not run.
+- Made PyTorch adapter injection avoid partial freeze side effects if wrapper construction fails: all replacement wrappers are now built first, then the selected base parameters are frozen before module replacement. Only syntax compilation and `git diff --check` were performed; runtime tests and Qwen/PEFT compatibility checks remain pending.
