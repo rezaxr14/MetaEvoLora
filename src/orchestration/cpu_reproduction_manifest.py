@@ -93,6 +93,7 @@ def build() -> dict:
             "python paper/generate_tables.py",
             "python paper/generate_figures.py",
             "cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex (run BibTeX and LaTeX again to resolve references)",
+            "python -B -m src.orchestration.cpu_reproduction_manifest",
         ],
         "experiment_scope": {
             "operator_benchmark": {"seeds": 100, "scope": "synthetic tensor target distance"},

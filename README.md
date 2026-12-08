@@ -42,7 +42,7 @@ The local verifier API is in `src/evaluation/verifier.py`. It runs task commands
 
 Before changing packages in a Kaggle session, capture the runtime with `python -m src.kaggle_preflight --output /kaggle/working/kaggle_preflight.json`. The report includes Bubblewrap version and a bounded probe that launches only `/usr/bin/true` with the required namespaces and read-only system libraries; it does not pass the current environment to the probe or run project/generated code. See `kaggle/README.md` for notebook usage and the credential-safe workflow.
 
-After regenerating the CPU diagnostics, tables, figures, and PDF, run `python -m src.orchestration.cpu_reproduction_manifest` to write SHA-256 hashes, runtime versions, source commit, and reproducible commands for the paper's CPU evidence.
+After regenerating the CPU diagnostics, tables, figures, and PDF, run `python -B -m src.orchestration.cpu_reproduction_manifest` to write SHA-256 hashes, runtime versions, source commit, and reproducible commands for the paper's CPU evidence. The `-B` flag avoids including temporary bytecode files in the clean-tree record.
 
 Teacher integration is provider-neutral in `src/teacher/controller.py`. A responder can later wrap any approved model API without changing memory, prompt, or validation behavior.
 
