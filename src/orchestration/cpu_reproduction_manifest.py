@@ -27,6 +27,7 @@ ARTIFACTS = (
     "src/evaluation/__init__.py",
     "src/genetic/torch_adapter.py",
     "src/models/inspect_qwen.py",
+    "src/models/summarize_qwen_inventory.py",
     "paper/generate_tables.py",
     "paper/generate_figures.py",
     "paper/generate_todo_register.py",
@@ -55,6 +56,7 @@ ARTIFACTS = (
     "paper/todo_register.csv",
     "kaggle/README.md",
     "experiments/results/qwen_architecture_manifest_default.json",
+    "research/qwen_architecture_parameter_cost_default.csv",
 )
 
 
@@ -107,6 +109,7 @@ def build() -> dict:
             "python paper/generate_figures.py",
             "cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex (run BibTeX and LaTeX again to resolve references)",
         "PYTHONPATH=. python -m src.models.inspect_qwen --local-default --output experiments/results/qwen_architecture_manifest_default.json (optional CPU Torch/Transformers/Accelerate stack)",
+        "python -m src.models.summarize_qwen_inventory",
             "python -B -m src.orchestration.cpu_reproduction_manifest",
         ],
         "experiment_scope": {

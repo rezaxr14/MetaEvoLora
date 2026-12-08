@@ -50,7 +50,10 @@ compatibility work.
 For a no-download preliminary source inventory, run
 `python -m src.models.inspect_qwen --local-default`; its manifest is not a
 replacement for `inspect_qwen.py Qwen/Qwen3.5-2B` with the exact checkpoint
-configuration available.
+configuration available. `python -m src.models.summarize_qwen_inventory`
+turns that inventory into rank-linear trainable-parameter costs per
+projection; these remain package-default planning values until the exact
+checkpoint config is inspected.
 
 ## 4. Audit and materialize data
 
