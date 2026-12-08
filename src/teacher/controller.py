@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable, Mapping
@@ -23,16 +25,68 @@ class TeacherProposal:
 class TeacherMemory:
     path: Path
     entries: list[dict] = field(default_factory=list)
+    _loaded: bool = field(default=False, init=False, repr=False)
 
     def load(self) -> None:
-        if self.path.exists():
-            self.entries = [json.loads(line) for line in self.path.read_text().splitlines() if line.strip()]
+        if not self.path.exists():
+            self.entries = []
+            self._loaded = True
+            return
+        entries = []
+        with self.path.open(encoding="utf-8") as stream:
+            for line_number, line in enumerate(stream, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(
+                        f"{self.path}:{line_number}: invalid teacher-memory JSONL record"
+                    ) from exc
+                if not isinstance(entry, dict):
+                    raise ValueError(
+                        f"{self.path}:{line_number}: expected a JSON object, "
+                        f"got {type(entry).__name__}"
+                    )
+                entries.append(entry)
+        self.entries = entries
+        self._loaded = True
 
     def append(self, entry: Mapping[str, object]) -> None:
+        if not isinstance(entry, Mapping):
+            raise TypeError("teacher-memory entry must be a mapping")
+        if not self._loaded and not self.entries and self.path.exists():
+            self.load()
+        new_entry = dict(entry)
+        serialized_entries = [
+            json.dumps(item, sort_keys=True, allow_nan=False) for item in [*self.entries, new_entry]
+        ]
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.entries.append(dict(entry))
-        with self.path.open("a") as handle:
-            handle.write(json.dumps(dict(entry), sort_keys=True) + "\n")
+        temporary_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=self.path.parent,
+                prefix=f".{self.path.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as stream:
+                temporary_path = Path(stream.name)
+                stream.write("\n".join(serialized_entries) + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary_path, self.path)
+            directory_fd = os.open(self.path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+        finally:
+            if temporary_path is not None and temporary_path.exists():
+                temporary_path.unlink()
+        self.entries.append(new_entry)
+        self._loaded = True
 
 
 class TeacherController:

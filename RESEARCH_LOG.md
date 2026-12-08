@@ -52,3 +52,4 @@
 - Updated the executable verifier to avoid unbounded in-memory output capture and clean up descendant processes on POSIX timeout.
 - Compared official DARWIN and OPAL GitHub sources at pinned commits. Distinguished the DARWIN v1 nanoGPT paper from the v2 rewrite, which describes LoRA recipe evolution and coding/math/reasoning fitness; recorded OPAL's in-training optimizer-program rewriting and its stated non-sandbox safety model. Updated the related-work prose, comparison table, bibliography, literature matrix, and novelty audit to narrow claims accordingly.
 - Tightened dataset audit JSONL parsing to report the file and line when a record is valid JSON but not an object.
+- Made teacher proposal memory loading strict and append writes atomic, including strict JSON serialization for finite values.

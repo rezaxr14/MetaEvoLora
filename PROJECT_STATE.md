@@ -38,6 +38,7 @@ Updated 2026-12-08.
 - Verifier subprocess handling now streams only bounded stdout/stderr tails and kills the entire process group on POSIX timeouts.
 - Rechecked DARWIN v1 vs. its substantially rewritten v2 implementation and OPAL's active repository; separated the v1 paper from v2 software, added pinned repository citations, and narrowed the novelty statement around these close precedents.
 - Dataset JSONL audit now rejects valid non-object JSON records with file and line context before fingerprinting.
+- Teacher proposal memory now validates JSONL objects with line-specific errors and atomically replaces its persisted history on append, rejecting non-finite JSON values.
 
 ## In progress
 
