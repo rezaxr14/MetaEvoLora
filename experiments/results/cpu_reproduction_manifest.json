@@ -8,7 +8,7 @@
     "cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex (run BibTeX and LaTeX again to resolve references)",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T20:21:46.417567+00:00",
+  "created_at_utc": "2026-12-08T20:27:05.427540+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -158,6 +158,10 @@
       "sha256": "3bddd5b520eb47fbd7d8f4bdd8c039fbfc3a755c785785b6e09314121a016d61",
       "size_bytes": 8133
     },
+    "src/genetic/torch_adapter.py": {
+      "sha256": "ea1ed94256cde7e75f4125b7236ed3b5c2bbb78048b2d606bd104f2a8f243934",
+      "size_bytes": 8125
+    },
     "src/orchestration/basis_condition_sweep.py": {
       "sha256": "2fe4b9202286628ba5d91fbe5e7f95cc42c9ac429808a7ba77672d1ccd46217a",
       "size_bytes": 5713
@@ -167,8 +171,8 @@
       "size_bytes": 3029
     },
     "src/orchestration/cpu_reproduction_manifest.py": {
-      "sha256": "52f0d108149b70fd534e8e3afce755f72fe96c9f091ccc8e8c9cf91eda622904",
-      "size_bytes": 5996
+      "sha256": "b6a8831e6dd301d99b62b534cd4e55f4bb110c501bf562fedf8fa1cf2b6efac0",
+      "size_bytes": 6032
     },
     "src/orchestration/operator_benchmark.py": {
       "sha256": "e544298d09df95298566743f25bee70d7602d28d177bc7a33c17f16f1c285895",
@@ -188,6 +192,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "4d7ee98c0d47aa9905c04a67a2d60a1c53ea8ed7",
+  "source_commit": "1dc90b1d25774a0e456d92fd5c2d4684c701ea1e",
   "working_tree_clean_before_manifest": true
 }
