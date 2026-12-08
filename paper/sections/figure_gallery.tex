@@ -38,3 +38,9 @@ The following figures are supplied as review assets after the main paper and ref
 \caption{Generated CPU diagnostic of mean synthetic target-distance improvement by fixed mutation operator. Points show the mean across 100 seeds; horizontal bars show unadjusted percentile bootstrap 95\% intervals. Positive values indicate reduced synthetic target distance and should not be interpreted as model or task performance.}
 \label{fig:mutation-gallery}
 \end{figure}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/qwen_default_lora_costs.png}
+\caption{Derived planning illustration: LoRA parameter count per rank by text block family in Transformers 5.27.0's default Qwen3.5 configuration. It is not the Qwen3.5-2B checkpoint inventory or a training result; exact checkpoint-specific counts: \todo{inventory the pinned Qwen3.5-2B checkpoint configuration}.}
+\label{fig:qwen-cost-gallery}
+\end{figure}

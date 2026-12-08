@@ -51,6 +51,7 @@ ARTIFACTS = (
     "paper/figures/basis_condition_sweep.png",
     "paper/figures/teacher_evolution_workflow.png",
     "paper/figures/experiment_matrix.png",
+    "paper/figures/qwen_default_lora_costs.png",
     "paper/references.bib",
     "research/novelty_audit.md",
     "research/related_work_matrix.csv",

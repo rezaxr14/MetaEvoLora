@@ -65,9 +65,11 @@ Updated 2026-12-08.
 
 ## In progress
 
+- The latest PDF is 38 pages total: approximately 30 pages through the appendices, two reference pages, and six post-reference generated review-gallery pages. The latest gallery figure visualizes default-config rank-linear LoRA parameter costs and explicitly retains the checkpoint-specific TODO.
+
 - Compare the preliminary Transformers-default text-backbone inventory against the exact Qwen3.5-2B checkpoint config when that config is available.
 - Audit dataset schemas, provenance, licenses, and repository-disjoint splits.
-- Confirm a reproducible CPU-only Torch/Transformers workflow for model inspection. Torch 2.15.0+cpu is currently installed in a disposable `/tmp` virtual environment; the project's default interpreter remains lightweight, and Transformers/PEFT plus the target Qwen config are not available there.
+- Confirm a reproducible CPU-only Torch/Transformers workflow for model inspection. Torch 2.15.0+cpu, Transformers 5.27.0, PEFT 0.22.0, and Accelerate 1.16.0 are installed in a disposable `/tmp` virtual environment; the project's default interpreter remains lightweight, and the exact target Qwen config is not available.
 - Run the new preflight first when Kaggle becomes available, then pin packages to its preinstalled CUDA/PyTorch image.
 - Materialize only the small SFT pilot after schema and overlap checks.
 - Implement the agent harness and controlled evaluation runner.

@@ -402,6 +402,94 @@ def mutation_plot() -> None:
     save_figure(fig, OUT / "mutation_improvement.png")
 
 
+def qwen_default_lora_costs() -> None:
+    path = ROOT / "research/qwen_architecture_parameter_cost_default.csv"
+    rows = read_csv(
+        path,
+        {
+            "projection_family", "projection_name", "module_count",
+            "parameters_per_rank_total", "checkpoint_config_exact", "transformers_version",
+        },
+    )
+    family_order = ["mlp", "linear_attention", "full_attention"]
+    totals = {}
+    versions = set()
+    exact_values = set()
+    grand_total = None
+    for line_number, row in enumerate(rows, start=2):
+        family = row["projection_family"]
+        versions.add(row["transformers_version"])
+        exact_values.add(row["checkpoint_config_exact"])
+        if row["projection_name"] == "TOTAL_FAMILY":
+            if family not in family_order or family in totals:
+                raise ValueError(f"{path}:{line_number}: unknown or duplicated family total")
+            try:
+                value = int(row["parameters_per_rank_total"])
+                count = int(row["module_count"])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{path}:{line_number}: family totals must be integers") from exc
+            if value < 0 or count < 1:
+                raise ValueError(f"{path}:{line_number}: invalid family total")
+            totals[family] = value
+        elif row["projection_name"] == "TOTAL_TEXT_LINEAR_POOL":
+            if grand_total is not None:
+                raise ValueError(f"{path}:{line_number}: duplicate text-pool total")
+            try:
+                grand_total = int(row["parameters_per_rank_total"])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{path}:{line_number}: total must be an integer") from exc
+        else:
+            try:
+                int(row["parameters_per_rank_total"])
+                int(row["module_count"])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{path}:{line_number}: projection costs must be integers") from exc
+    if set(totals) != set(family_order) or grand_total is None or len(versions) != 1 or exact_values != {"False"}:
+        raise ValueError(f"{path}: expected all three family totals from a non-checkpoint-exact inventory")
+    if grand_total != sum(totals.values()):
+        raise ValueError(f"{path}: grand total does not match the family totals")
+
+    labels = {
+        "mlp": "MLP",
+        "linear_attention": "Linear attention",
+        "full_attention": "Full attention",
+    }
+    colors = {
+        "mlp": "#7c3aed",
+        "linear_attention": "#0f766e",
+        "full_attention": "#2563eb",
+    }
+    fig, ax = plt.subplots(figsize=(8.5, 4.5))
+    positions = np.arange(len(family_order))
+    values = np.asarray([totals[family] for family in family_order], dtype=float)
+    bars = ax.barh(
+        positions,
+        values,
+        color=[colors[family] for family in family_order],
+        height=0.62,
+    )
+    ax.set_yticks(positions, [labels[family] for family in family_order])
+    ax.invert_yaxis()
+    ax.set_xlim(0, max(values) * 1.32)
+    ax.set_xlabel("Trainable adapter parameters per rank")
+    ax.set_title("LoRA parameter cost by text block family", loc="left", weight="bold")
+    ax.grid(axis="x", color="#e2e8f0", linewidth=0.8)
+    ax.set_axisbelow(True)
+    for bar, value in zip(bars, values):
+        ax.text(value + max(values) * 0.015, bar.get_y() + bar.get_height() / 2,
+                f"{int(value):,}", va="center", fontsize=9, color="#334155")
+    ax.text(
+        0.01,
+        -0.30,
+        f"Family total: {grand_total:,} parameters per rank. Transformers {next(iter(versions))} default config; not the Qwen3.5-2B checkpoint. Vision and lm_head excluded.",
+        transform=ax.transAxes,
+        fontsize=8,
+        color="#475569",
+    )
+    fig.tight_layout()
+    save_figure(fig, OUT / "qwen_default_lora_costs.png")
+
+
 if __name__ == "__main__":
     workflow()
     experiment_matrix()
@@ -409,4 +497,5 @@ if __name__ == "__main__":
     basis_condition_plot()
     operator_plot()
     mutation_plot()
+    qwen_default_lora_costs()
     print(f"Wrote review figures to {OUT}")
