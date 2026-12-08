@@ -33,6 +33,7 @@ Updated 2026-12-08.
 - Made the synthetic pilot checkpoint resumable with the actual NumPy generator state, archived records, configuration checks, atomic writes, and deterministic migration from the earlier checkpoint format.
 - Checkpoint restore now validates saved population length, adapter module keys, factor dimensions, dtypes, and tensor finiteness against the run configuration.
 - Hardened bootstrap analysis inputs to reject invalid sample counts, confidence levels, non-finite values, and mismatched paired observations.
+- Hardened Pareto and crowding selection to validate objective definitions and finite fitness values, and to reject fractional population sizes.
 
 ## In progress
 

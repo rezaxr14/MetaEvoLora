@@ -47,3 +47,4 @@
 - Hardened synthetic-pilot resume state: checkpoint writes are atomic; the RNG bit-generator state and cumulative archive are persisted; incompatible run configurations are rejected; and the previous checkpoint format has a deterministic migration path.
 - Added restore-time checks for checkpoint population size and adapter module/factor shapes against the configured synthetic model.
 - Hardened bootstrap helpers so malformed or non-finite analysis inputs stop with actionable errors instead of producing invalid intervals.
+- Added input validation to Pareto-front, crowding-distance, and NSGA-II selection so missing/non-finite objectives fail clearly and selection size remains an integer count.
