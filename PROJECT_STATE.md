@@ -44,6 +44,7 @@ Updated 2026-12-08.
 - Layer-selective mutation now treats a zero module fraction as a true no-op.
 - Synthetic benchmark reporting now rejects malformed CSV schemas, duplicate seed/operator pairs, inconsistent operator families, and non-finite or negative runtime values with row context.
 - The CPU operator benchmark now rejects non-positive/non-integer seed counts and atomically replaces its CSV output after completing all runs.
+- Synthetic pilot reporting now validates result JSON and event/score fields before summarizing, and writes the report atomically.
 
 ## In progress
 
