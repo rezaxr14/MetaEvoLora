@@ -2,7 +2,8 @@
 
 This helper does not download data or decide whether a source is licensed or
 high quality. Rows without a repository identifier are quarantined, and exact
-task/commit/patch collisions across the generated splits prevent publication.
+repository/task/commit/patch collisions within or against held-out data prevent
+publication.
 """
 
 from __future__ import annotations
@@ -90,6 +91,7 @@ def materialize_splits(
     output: Path,
     *,
     seed: int,
+    heldout: Path | None = None,
     train: float = 0.8,
     validation: float = 0.1,
     test: float = 0.1,
@@ -103,12 +105,29 @@ def materialize_splits(
         raise ValueError("seed must be a non-negative integer")
     source = Path(source)
     output = Path(output)
+    heldout = Path(heldout) if heldout is not None else None
     if not source.is_file():
         raise FileNotFoundError(source)
+    if heldout is not None:
+        if not heldout.is_file():
+            raise FileNotFoundError(heldout)
+        if source.resolve() == heldout.resolve():
+            raise ValueError("source and held-out files must be different")
     if output.exists():
         raise FileExistsError(f"output directory already exists: {output}")
     proportions = _validate_proportions(train, validation, test)
     input_digest = _sha256_file(source)
+    heldout_digest = _sha256_file(heldout) if heldout is not None else None
+    heldout_audit = None
+    if heldout is not None:
+        heldout_audit = compare(source, heldout)
+        heldout_audit["left_path"] = source.name
+        heldout_audit["right_path"] = heldout.name
+        if heldout_audit["overlapping_left_rows"]:
+            raise ValueError(
+                "candidate JSONL overlaps held-out data on repository, task, commit, or patch; "
+                "filter or quarantine overlapping rows before splitting"
+            )
 
     repository_sizes: dict[str, int] = {}
     row_count = 0
@@ -152,6 +171,8 @@ def materialize_splits(
 
         if _sha256_file(source) != input_digest:
             raise RuntimeError("input changed while split files were being generated")
+        if heldout is not None and _sha256_file(heldout) != heldout_digest:
+            raise RuntimeError("held-out input changed while split files were being generated")
 
         overlap_audits = []
         for left_index, left in enumerate(SPLITS):
@@ -174,9 +195,13 @@ def materialize_splits(
             )
         }
         manifest = {
-            "schema_version": 2,
+            "schema_version": 3,
             "policy": "repository_disjoint_then_exact_task_commit_patch_disjoint",
             "input": {"name": source.name, "sha256": input_digest},
+            "heldout_input": (
+                {"name": heldout.name, "sha256": heldout_digest} if heldout is not None else None
+            ),
+            "heldout_exact_overlap_audit": heldout_audit,
             "seed": int(seed),
             "proportions": proportions,
             "row_count": row_count,
@@ -209,6 +234,7 @@ def main() -> None:
     parser.add_argument("jsonl", type=Path, help="materialized JSONL file to split")
     parser.add_argument("output", type=Path, help="new output directory; must not already exist")
     parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--against", type=Path, help="held-out JSONL file; any exact overlap blocks output")
     parser.add_argument("--train", type=float, default=0.8)
     parser.add_argument("--validation", type=float, default=0.1)
     parser.add_argument("--test", type=float, default=0.1)
@@ -217,6 +243,7 @@ def main() -> None:
         args.jsonl,
         args.output,
         seed=args.seed,
+        heldout=args.against,
         train=args.train,
         validation=args.validation,
         test=args.test,

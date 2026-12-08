@@ -47,7 +47,7 @@ main.tex`; run it from `paper/` so the relative figure paths resolve.
 2. Inspect a small materialized sample and pin exact revisions for OpenHands SFT, SWE-Hero, SWE-Zero, and Open-SWE-Traces. Their current card-level schemas and headline license/provenance notes are recorded in `data/dataset_audit.csv`; this is not a substitute for inspecting actual rows.
 3. Inspect schemas and licenses for SWE-Gym, SWE-Smith, R2E-Gym, and Nemotron Terminal Corpus.
 4. Run repository, commit, issue, task-text, patch, and trajectory duplicate checks before combining data.
-5. Build repository-disjoint train, validation, and test splits with `src/data_splits.py`; preserve the emitted input/output hashes and assignments in `data/manifests/`.
+5. Build repository-disjoint train, validation, and test splits with `src/data_splits.py --against heldout.jsonl`; preserve the emitted held-out/input/output hashes and assignments in `data/manifests/`.
 6. Exclude all held-out benchmark tasks, patches, and trajectories from training.
 7. Store exact dataset revisions and hashes in `data/manifests/`.
 
