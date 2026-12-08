@@ -52,6 +52,7 @@ Updated 2026-12-08.
 - The manuscript table generator now rejects duplicated/unbalanced rows, inconsistent operators, non-finite measurements, and inconsistent improvement calculations before atomically writing CSV and LaTeX outputs.
 - Added a fail-closed Linux Bubblewrap operator runner with network/PID/user namespaces, a minimal read-only runtime mount, private input/output mounts, array validation, wall-clock and resource limits; Kaggle namespace availability remains to be confirmed.
 - Teacher proposal validation records now include the Bubblewrap version, executable path, namespace configuration, and resource limits when the supplied runner exposes a manifest.
+- Kaggle preflight now records Bubblewrap version and probes whether its required namespaces can launch a read-only `/usr/bin/true` process; the probe result remains pending on the target runtime.
 
 ## In progress
 

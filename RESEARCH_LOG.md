@@ -66,3 +66,4 @@
 - Added validation to the table-generation pipeline for balanced seed coverage, duplicate rows, finite values, and the reported improvement identity; CSV and LaTeX outputs are now atomically replaced.
 - Added a Bubblewrap-backed teacher-operator executor that isolates filesystem/network namespaces and applies resource limits. It deliberately fails closed if Bubblewrap is unavailable or its namespaces cannot be created; the target Kaggle runtime still needs a capability preflight.
 - Added JSON-safe sandbox identity and limit metadata to teacher validation records so proposal outcomes carry the executor version and configuration.
+- Extended the Kaggle preflight to report Bubblewrap version and required namespace capability using a bounded read-only no-op process.

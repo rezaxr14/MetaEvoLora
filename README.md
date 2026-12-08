@@ -40,7 +40,7 @@ The fixed operator catalog is in `operators/fixed/catalog.py`. Budget accounting
 
 The local verifier API is in `src/evaluation/verifier.py`. It runs task commands with a bounded timeout and records executable outcomes. `src/agent/trace.py` stores tool and verifier events for later fitness analysis.
 
-Before changing packages in a Kaggle session, capture the runtime with `python -m src.kaggle_preflight --output /kaggle/working/kaggle_preflight.json`. See `kaggle/README.md` for notebook usage and the credential-safe workflow.
+Before changing packages in a Kaggle session, capture the runtime with `python -m src.kaggle_preflight --output /kaggle/working/kaggle_preflight.json`. The report includes Bubblewrap version and a bounded probe that launches only `/usr/bin/true` with the required namespaces and read-only system libraries; it does not pass the current environment to the probe or run project/generated code. See `kaggle/README.md` for notebook usage and the credential-safe workflow.
 
 Teacher integration is provider-neutral in `src/teacher/controller.py`. A responder can later wrap any approved model API without changing memory, prompt, or validation behavior.
 

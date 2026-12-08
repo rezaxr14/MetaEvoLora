@@ -104,6 +104,79 @@ def _nvidia_smi() -> dict:
         return {"available": False, "error": str(exc)}
 
 
+def _bubblewrap_info() -> dict:
+    """Report Bubblewrap identity and whether the required namespaces start."""
+    executable = shutil.which("bwrap")
+    if executable is None:
+        return {"available": False, "namespace_probe_passed": False}
+
+    try:
+        version_result = subprocess.run(
+            [executable, "--version"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=True,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {
+            "available": True,
+            "executable": executable,
+            "namespace_probe_passed": False,
+            "error": str(exc)[:1000],
+        }
+
+    command = [
+        executable,
+        "--die-with-parent",
+        "--new-session",
+        "--unshare-user",
+        "--unshare-pid",
+        "--unshare-net",
+        "--unshare-ipc",
+        "--unshare-uts",
+    ]
+    for source in (Path("/usr"), Path("/lib"), Path("/lib64")):
+        if source.exists():
+            command.extend(["--dir", str(source), "--ro-bind", str(source.resolve()), str(source)])
+    command.extend([
+        "--dev", "/dev",
+        "--proc", "/proc",
+        "--disable-userns",
+        "--cap-drop", "ALL",
+        "--clearenv",
+        "--chdir", "/",
+        "--",
+        "/usr/bin/true",
+    ])
+    try:
+        probe = subprocess.run(
+            command,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {
+            "available": True,
+            "executable": executable,
+            "version": version_result.stdout.strip()[:200],
+            "namespace_probe_passed": False,
+            "error": str(exc)[:1000],
+        }
+    return {
+        "available": True,
+        "executable": executable,
+        "version": version_result.stdout.strip()[:200],
+        "namespace_probe_passed": probe.returncode == 0,
+        "probe_return_code": probe.returncode,
+        "probe_error": probe.stderr.strip()[:1000] if probe.returncode else "",
+    }
+
+
 def collect() -> dict:
     """Collect hardware/software metadata without reading secret values."""
     return {
@@ -121,6 +194,7 @@ def collect() -> dict:
         "packages": _package_versions(),
         "torch": _torch_info(),
         "nvidia_smi": _nvidia_smi(),
+        "bubblewrap": _bubblewrap_info(),
         "disks": [info for path in PATHS if (info := _disk_info(path)) is not None],
     }
 
