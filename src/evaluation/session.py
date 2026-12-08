@@ -91,8 +91,14 @@ def evaluate_task(
 
     trace = RolloutTrace(task_id=task_id, model_revision=model_revision)
     runner_manifest = json.loads(json.dumps(runner.manifest(), allow_nan=False))
-    trace.record("task_session_started", sandbox=runner_manifest)
     budget.add(environment_rollouts=1)
+    # Persist the charged attempt with the first checkpoint so an interrupted
+    # command still leaves enough information to reconcile the run budget.
+    trace.record(
+        "task_session_started",
+        sandbox=runner_manifest,
+        budget=budget.to_dict(),
+    )
     trace.write_json(trace_path)
 
     try:
@@ -106,7 +112,7 @@ def evaluate_task(
         trace.finish({"resolved": False, "budget": budget.to_dict()})
         trace.write_json(trace_path)
         raise
-    trace.record("agent_command_result", **agent_result.to_dict())
+    trace.record("agent_command_result", **agent_result.to_dict(), budget=budget.to_dict())
     trace.write_json(trace_path)
 
     if not agent_result.passed or not agent_result.patch_valid:
