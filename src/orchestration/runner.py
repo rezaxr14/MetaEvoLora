@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..genetic.lora import Adapter, AdapterArchive, AdapterSpec, crossover, mutate, random_adapter
+from ..genetic.lora import Adapter, AdapterArchive, AdapterSpec, crossover, mutate, random_adapter, validate_adapter
 
 
 def _encode_adapter(adapter: Adapter) -> dict:
@@ -21,9 +21,23 @@ def _encode_adapter(adapter: Adapter) -> dict:
     }
 
 
-def _decode_adapter(payload: dict, spec: AdapterSpec) -> Adapter:
-    factors = {name: (np.asarray(values["a"], dtype=np.float32), np.asarray(values["b"], dtype=np.float32)) for name, values in payload["factors"].items()}
-    return Adapter(factors, spec, int(payload["seed"]), dict(payload.get("metadata", {})))
+def _decode_adapter(payload: dict, spec: AdapterSpec, shapes: dict[str, tuple[int, int]]) -> Adapter:
+    serialized = payload.get("factors")
+    if not isinstance(serialized, dict) or set(serialized) != set(shapes):
+        raise ValueError("checkpoint adapter module keys do not match the run configuration")
+    factors = {}
+    for name, (out_dim, in_dim) in shapes.items():
+        values = serialized[name]
+        if not isinstance(values, dict) or "a" not in values or "b" not in values:
+            raise ValueError(f"checkpoint has invalid factor data for {name}")
+        a = np.asarray(values["a"], dtype=np.float32)
+        b = np.asarray(values["b"], dtype=np.float32)
+        if a.shape != (spec.rank, in_dim) or b.shape != (out_dim, spec.rank):
+            raise ValueError(f"checkpoint factor dimensions do not match the run configuration for {name}")
+        factors[name] = (a, b)
+    adapter = Adapter(factors, spec, int(payload["seed"]), dict(payload.get("metadata", {})))
+    validate_adapter(adapter)
+    return adapter
 
 
 def _write_json_atomic(path: Path, payload: dict) -> None:
@@ -85,8 +99,16 @@ def run(generations: int, population_size: int, seed: int, output: Path) -> dict
             raise ValueError("unsupported checkpoint format version")
         if state.get("config") != config:
             raise ValueError("checkpoint configuration does not match this run")
-        if state.get("generation", 0) > generations:
+        generation = state.get("generation", 0)
+        if isinstance(generation, bool) or not isinstance(generation, int) or generation < 0:
+            raise ValueError("checkpoint generation must be a non-negative integer")
+        if generation > generations:
             raise ValueError("requested generations precede the checkpoint state")
+        for field in ("events", "scores", "archive_records"):
+            if not isinstance(state.get(field, []), list):
+                raise ValueError(f"checkpoint field {field} must be a list")
+        if generation > 0 and not state.get("population"):
+            raise ValueError("checkpoint is missing its saved population")
     else:
         state = {
             "format_version": 1,
@@ -101,7 +123,9 @@ def run(generations: int, population_size: int, seed: int, output: Path) -> dict
     if state.get("rng_state") is not None:
         rng.bit_generator.state = state["rng_state"]
     if state.get("population"):
-        parents = [_decode_adapter(item, spec) for item in state["population"]]
+        if not isinstance(state["population"], list) or len(state["population"]) != population_size:
+            raise ValueError("checkpoint population size does not match this run")
+        parents = [_decode_adapter(item, spec, shapes) for item in state["population"]]
     else:
         parents = [random_adapter(shapes, spec, seed + index) for index in range(population_size)]
     archive = AdapterArchive(records=list(state.get("archive_records", [])))

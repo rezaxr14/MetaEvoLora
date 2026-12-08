@@ -45,4 +45,5 @@
 - Tightened experiment-budget validation: discrete event/token counters must be integers, GPU hours may be fractional, and invalid constructor state is rejected before accounting begins.
 - Added controller-level validation after teacher-operator execution, so even an injected runner must return finite floating-point factors with the original module keys and shapes.
 - Hardened synthetic-pilot resume state: checkpoint writes are atomic; the RNG bit-generator state and cumulative archive are persisted; incompatible run configurations are rejected; and the previous checkpoint format has a deterministic migration path.
+- Added restore-time checks for checkpoint population size and adapter module/factor shapes against the configured synthetic model.
 - Hardened bootstrap helpers so malformed or non-finite analysis inputs stop with actionable errors instead of producing invalid intervals.
