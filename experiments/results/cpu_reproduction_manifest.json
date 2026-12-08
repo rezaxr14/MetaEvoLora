@@ -6,9 +6,10 @@
     "python paper/generate_tables.py",
     "python paper/generate_figures.py",
     "cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex (run BibTeX and LaTeX again to resolve references)",
+    "PYTHONPATH=. python -m src.models.inspect_qwen --local-default --output experiments/results/qwen_architecture_manifest_default.json (optional CPU Torch/Transformers/Accelerate stack)",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T20:28:20.366766+00:00",
+  "created_at_utc": "2026-12-08T20:33:12.081877+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -49,6 +50,10 @@
     "experiments/results/operator_benchmark.csv": {
       "sha256": "8b6aa87be4059b762e7b4975a7deecc6ffd68b2c02f1cf68ac14f5212113d6d7",
       "size_bytes": 163981
+    },
+    "experiments/results/qwen_architecture_manifest_default.json": {
+      "sha256": "3aa3a5c98b631895b51a51f59a2f201dcbb691fd3292990d7c2e1f77ead3db32",
+      "size_bytes": 111496
     },
     "kaggle/README.md": {
       "sha256": "a9ac16ad7aa418683885bb1eaee327badf78b66e05cbdb7ec8b573fd13c13087",
@@ -162,6 +167,10 @@
       "sha256": "ea1ed94256cde7e75f4125b7236ed3b5c2bbb78048b2d606bd104f2a8f243934",
       "size_bytes": 8125
     },
+    "src/models/inspect_qwen.py": {
+      "sha256": "7d124f3ce161d3b06a82c2169a29ceb518531ecc8f386ab738c53bccece5affc",
+      "size_bytes": 4788
+    },
     "src/orchestration/basis_condition_sweep.py": {
       "sha256": "2fe4b9202286628ba5d91fbe5e7f95cc42c9ac429808a7ba77672d1ccd46217a",
       "size_bytes": 5713
@@ -171,8 +180,8 @@
       "size_bytes": 3029
     },
     "src/orchestration/cpu_reproduction_manifest.py": {
-      "sha256": "b6a8831e6dd301d99b62b534cd4e55f4bb110c501bf562fedf8fa1cf2b6efac0",
-      "size_bytes": 6032
+      "sha256": "724280813fb848abc197ad5760474c47d65747a741ef71375b96a602737b6367",
+      "size_bytes": 6327
     },
     "src/orchestration/operator_benchmark.py": {
       "sha256": "e544298d09df95298566743f25bee70d7602d28d177bc7a33c17f16f1c285895",
@@ -192,6 +201,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "9afbd01a1ba492faa814d49cba17fad13e69dc5c",
+  "source_commit": "d27c1d0a4376abecf58bba44639c05ebe9c3b051",
   "working_tree_clean_before_manifest": true
 }
