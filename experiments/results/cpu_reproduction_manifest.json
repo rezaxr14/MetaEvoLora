@@ -12,7 +12,7 @@
     "python -m src.models.summarize_qwen_inventory",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T21:09:52.065442+00:00",
+  "created_at_utc": "2026-12-08T21:13:58.693049+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -211,8 +211,8 @@
       "size_bytes": 3029
     },
     "src/orchestration/cpu_reproduction_manifest.py": {
-      "sha256": "30b130b875b6f9a6cf968fb77db12de83e1dff6b555aa9a0a5b3f4e10a309124",
-      "size_bytes": 7119
+      "sha256": "7174fc9a447f78a2068ef0849addb071f9897f5f2effdedf0f47084967cc7aca",
+      "size_bytes": 7192
     },
     "src/orchestration/operator_benchmark.py": {
       "sha256": "e544298d09df95298566743f25bee70d7602d28d177bc7a33c17f16f1c285895",
@@ -221,6 +221,14 @@
     "src/orchestration/run_ledger.py": {
       "sha256": "5b9545b01167936208fa6db173f5d95ec064c7de2868d9aa5bc018286f1c8e93",
       "size_bytes": 22004
+    },
+    "src/teacher/bubblewrap_runner.py": {
+      "sha256": "0a82217ef6249d6703c445bb5cd03142abf625d7e074e5cd4f3374bfa6441345",
+      "size_bytes": 17059
+    },
+    "src/teacher/controller.py": {
+      "sha256": "511f30a24b522affe54612371c1fa4e17462ae643e26965fc41a139e6aaabdee",
+      "size_bytes": 8917
     }
   },
   "limitations": [
@@ -236,6 +244,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "e3204300cb0fb4c9fb1edd1001c189eb3471a958",
+  "source_commit": "383402c538e708d6c1f2b5912662b7e53a30f578",
   "working_tree_clean_before_manifest": true
 }
