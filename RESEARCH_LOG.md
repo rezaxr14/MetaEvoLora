@@ -61,3 +61,4 @@
 - Added schema/value checks and atomic output for synthetic pilot summary reports.
 - Tightened resumable-runner input validation for non-negative seeds and integral count types.
 - Added archive record validation at construction/restore so malformed historical fitness and adapter metadata are rejected before resume.
+- Hardened publication figure generation against malformed, duplicate, unbalanced, and non-finite CSV input and made PNG writes atomic.
