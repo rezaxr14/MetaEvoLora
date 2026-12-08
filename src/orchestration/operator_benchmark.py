@@ -47,7 +47,7 @@ def run(seeds: int = 20, output: Path = Path("experiments/results/operator_bench
             child_error = distance(child, target)
             rows.append({"seed": seed, "family": "crossover", "operator": name, "parent_error": parent_error, "child_error": child_error, "improvement": parent_error - child_error, "retention": 1.0 - min(1.0, distance(child, parent) / (parent_error + 1e-12)), "elapsed_seconds": elapsed})
     with output.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     return rows

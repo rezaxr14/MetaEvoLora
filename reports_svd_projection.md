@@ -1,34 +1,18 @@
-# Rank-preserving SVD projection: CPU diagnostic
+# SVD component crossover: paired CPU diagnostic
 
-This is a paired re-analysis of the existing 50-seed synthetic operator
-benchmark in `experiments/results/operator_benchmark.csv`. It compares direct
-factor interpolation with interpolation in effective-weight space followed by
-rank-4 SVD projection (`svd_subspace`). This is a tensor-space diagnostic,
-not evidence about training or coding-agent performance.
+This report compares factor interpolation with the fixed `svd_subspace` operator in the current implementation. The latter decomposes each parent's effective update and selects corresponding rank-indexed singular triplets from one parent or the other. It is distinct from effective-update interpolation followed by truncated SVD. This is a tensor-space synthetic diagnostic, not evidence about language-model or coding-agent performance.
 
-The benchmark's retention score is
-`1 - min(1, distance(child, parent) / (parent_error + 1e-12))`. Higher means
-the child stayed closer to its parent relative to that seed's parent-to-target
-error. Target improvement is `parent_error - child_error`; higher is better.
-Paired intervals below bootstrap the per-seed factor-interpolation minus
-SVD-projection difference (5,000 resamples, seed 2026).
+The benchmark has 50 paired seeds. The reported intervals bootstrap per-seed factor-interpolation minus SVD-crossover differences (5,000 resamples, base seed 2026). Positive target-distance differences favor factor interpolation. Positive retention differences mean the factor-interpolated child is closer to its parent under the benchmark's normalized distance score.
 
-| Metric | Factor interpolation mean | SVD projection mean | Paired difference (factor - SVD) | 95% paired bootstrap CI |
+| Metric | Factor interpolation mean | SVD component crossover mean | Paired difference (factor - SVD) | 95% paired bootstrap CI |
 |---|---:|---:|---:|---:|
-| Retention score | 0.629915 | 0.724986 | -0.095071 | [-0.104793, -0.085771] |
-| Target error improvement | 4.786572e-7 | 3.543657e-7 | 1.242914e-7 | [1.136108e-7, 1.350308e-7] |
-| Operator time (seconds) | 9.444e-5 | 2.540e-4 | -1.595e-4 | [-2.062e-4, -1.227e-4] |
+| Retention score | 0.629915 | 0.507798 | 0.122117 | [0.070931, 0.174926] |
+| Target error improvement | 4.786572e-7 | 1.578845e-8 | 4.628687e-7 | [4.414169e-7, 4.854760e-7] |
+| Operator time (seconds) | 1.334307e-4 | 4.306139e-4 | -2.971833e-4 | [-3.841020e-4, -1.787470e-4] |
 
-On this synthetic setup, SVD projection yields children that remain closer to
-their parent under the benchmark's retention definition, while direct factor
-interpolation more often moves toward the synthetic target. SVD projection
-costs about 2.7 times as much operator time at these small matrix sizes.
-These measures are scale- and setup-dependent; retention here is not a measure
-of useful model knowledge. The result supports retaining both operators for
-controlled experiments rather than treating projection as an unconditional
-improvement.
+In this synthetic target setup, factor interpolation moves closer to the target and retains more parent-relative distance than the SVD component crossover, while the latter costs more operator time at these small matrix sizes. The SVD operator remains basis-invariant in the separate equivalence experiment. None of these measurements estimate useful knowledge retention or downstream task success.
 
-Reproduce the aggregate from the checked-in benchmark CSV with:
+Reproduce the paired summaries from the checked-in benchmark CSV:
 
 ```bash
 python - <<'PY'

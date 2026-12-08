@@ -129,9 +129,19 @@ def mutate(
             s *= np.exp(rng.normal(0, sigma, s.shape))
             ca[:], cb[:] = _from_effective((u * s[None, :]) @ vt, parent.spec.rank)
         elif kind == "subspace_rotation":
-            ca[:] = ca + rng.normal(0, sigma, ca.shape).astype(np.float32)
-            cb[:] = cb + rng.normal(0, sigma, cb.shape).astype(np.float32)
-            ca[:], cb[:] = _canonical_factors(ca, cb)
+            effective = parent.effective(name)
+            u, singular, vt = np.linalg.svd(effective, full_matrices=False)
+            rank = parent.spec.rank
+            if len(singular) < rank:
+                raise ValueError(f"{name}: rank exceeds effective matrix dimensions")
+            raw = rng.normal(0.0, 1.0, size=(rank, rank))
+            skew = raw - raw.T
+            rotation, triangular = np.linalg.qr(np.eye(rank) + sigma * skew)
+            signs = np.where(np.diag(triangular) < 0.0, -1.0, 1.0)
+            rotation = rotation @ np.diag(signs)
+            root = np.sqrt(np.maximum(singular[:rank], 0.0))
+            cb[:] = (u[:, :rank] @ rotation * root[None, :]).astype(np.float32)
+            ca[:] = (root[:, None] * vt[:rank, :]).astype(np.float32)
         elif kind == "adaptive_magnitude":
             scale = sigma * (np.linalg.norm(np.concatenate([a.ravel(), b.ravel()])) + 1e-8)
             ca += rng.normal(0, scale / np.sqrt(ca.size), ca.shape).astype(np.float32)
@@ -169,8 +179,19 @@ def crossover(
         elif kind == "effective_interpolation":
             child.factors[name] = _from_effective(mix * (lb @ la) + (1 - mix) * (rb @ ra), left.spec.rank)
         elif kind == "svd_subspace":
-            effective = mix * (lb @ la) + (1 - mix) * (rb @ ra)
-            child.factors[name] = _from_effective(effective, left.spec.rank)
+            left_u, left_s, left_vt = np.linalg.svd(lb @ la, full_matrices=False)
+            right_u, right_s, right_vt = np.linalg.svd(rb @ ra, full_matrices=False)
+            rank = left.spec.rank
+            if min(len(left_s), len(right_s)) < rank:
+                raise ValueError(f"{name}: rank exceeds effective matrix dimensions")
+            take_left = rng.random(rank) < mix
+            u = np.where(take_left[None, :], left_u[:, :rank], right_u[:, :rank])
+            singular = np.where(take_left, left_s[:rank], right_s[:rank])
+            vt = np.where(take_left[:, None], left_vt[:rank, :], right_vt[:rank, :])
+            root = np.sqrt(np.maximum(singular, 0.0))
+            a = (root[:, None] * vt).astype(np.float32)
+            b = (u * root[None, :]).astype(np.float32)
+            child.factors[name] = (a, b)
         elif kind == "dare_merge":
             mask_a = rng.random(la.shape) > 0.5
             mask_b = rng.random(lb.shape) > 0.5

@@ -37,7 +37,7 @@ def run(seeds: int = 1000, output: Path = Path("experiments/results/basis_invari
             equivalent_effective = np.concatenate([equivalent.effective(name).ravel() for name in shapes])
             rows.append({"seed": seed, "operator": operator, "effective_difference": float(np.linalg.norm(direct_effective - equivalent_effective)), "direct_norm": float(np.linalg.norm(direct_effective))})
     with output.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     return rows

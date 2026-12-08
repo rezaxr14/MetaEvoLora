@@ -9,7 +9,7 @@ MUTATION_OPERATORS = {
     "layer_selective": "Gaussian perturbation on a sampled module subset",
     "component_masking": "random effective-weight SVD component masking",
     "svd_singular_value": "multiplicative singular-value mutation",
-    "subspace_rotation": "factor perturbation followed by SVD canonicalization",
+    "subspace_rotation": "random orthogonal rotation of the retained left singular subspace",
     "adaptive_magnitude": "norm-scaled Gaussian perturbation",
 }
 
@@ -17,7 +17,7 @@ CROSSOVER_OPERATORS = {
     "factor_interpolation": "direct A/B interpolation",
     "module_selective": "whole-module parent selection",
     "effective_interpolation": "rank-truncated effective-weight interpolation",
-    "svd_subspace": "SVD factorization of effective-weight mixture",
+    "svd_subspace": "rank-component inheritance from parent effective-update SVDs",
     "dare_merge": "independent factor masks",
     "extrapolative": "parent-difference extrapolation",
 }

@@ -24,6 +24,9 @@ Updated 2026-12-08.
 - Corrected provenance-audit behavior for missing fields and case-sensitive patches; field-level duplicate counts are now reported.
 - Added EGPO to related work and narrowed the provisional novelty boundary to external teacher-authored operator revision and coding-agent execution fitness.
 - Rechecked current Hugging Face dataset cards and recorded schemas, source lineages, row counts, and storage constraints for the four trajectory corpora. Materialized-row inspection, immutable revisions, and leakage checks remain pending.
+- Expanded the manuscript to 31 pages before the separate three-page figure gallery; added full methods, data and evaluation protocol, analysis plan, CPU results, and appendices with explicit missing-run placeholders.
+- Added a result-table generator and corrected the aggregate report generator, which previously emitted only one operator per family.
+- Made the fixed `subspace_rotation` mutation and `svd_subspace` crossover distinct operations, then reran the 50-seed synthetic benchmark and 1,000-seed basis-invariance diagnostic. Updated reports, machine-readable tables, figures, and the paper from those reruns.
 
 ## In progress
 
@@ -39,4 +42,5 @@ Updated 2026-12-08.
 - No GPU or model weights are present in this CPU workspace, so no claim about training quality or coding-task performance is made here.
 - The current operator implementation is a research baseline. It does not claim faithful reproduction of PopuLoRA, EvoPref, or any other paper until their full methods and code are checked.
 - Teacher API identifiers and endpoints are intentionally unresolved until the execution environment exposes them.
+- External literature endpoints were unreachable from this workspace during the latest bibliography metadata check; provisional author/venue entries remain flagged for verification.
 
