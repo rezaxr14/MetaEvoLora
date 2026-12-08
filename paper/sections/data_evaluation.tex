@@ -1,0 +1,39 @@
+\section{Data, task environments, and evaluation}
+\subsection{Data selection and provenance}
+The study separates supervised traces used for adaptation from executable task environments used for agent evaluation. The initial small candidate corpus is OpenHands SFT Trajectories (491 rows on the dataset card; MIT declared). Larger candidate corpora include SWE-Hero (34,269 rows; 2.4 GB), SWE-Zero (318,115 rows; 12.2 GB), and Open-SWE-Traces (card configuration approximately 489,000 rows, while the Hub page reports 1,138,945 rows and 97.9 GB total). The latter three declare CC-BY-4.0 alongside per-source or per-repository licensing conditions. These are card-level reports, not materialized-data audits. Exact revisions, full row schemas, success semantics, source repositories, and licenses must be saved before use. The data audit currently quarantines the larger or provenance-uncertain sources pending these checks.
+
+The task-environment candidates include SWE-Gym, SWE-Smith, R2E-Gym, and selected terminal-task corpora. SWE-bench Verified, Terminal-Bench, HumanEval+, MBPP+, and LiveCodeBench are treated as external evaluation sources where applicable. We do not assume that an open dataset may be redistributed or used without restriction. The exact training and validation corpora, task subsets, licenses, and retrieval dates for the final experiment are \todo{fill from immutable dataset manifests and reviewed source licenses}.
+
+Before examples are combined, the audit compares repository names, commits, issue and instance identifiers, normalized task text, patches, and trajectory fingerprints. Any match between adaptation data and held-out task material is excluded or quarantined. We prefer repository-disjoint train, development, and test partitions, since random row splits can place near-identical issues or patches on both sides. Test repositories and hidden references remain unavailable to the teacher and student during selection. The current split manifest is empty; no leakage-free data partition is claimed yet.
+
+\subsection{Trajectory filtering}
+Each trajectory is parsed using its native schema before normalization. The normalized record stores source dataset and revision, source license, repository and instance identifiers where present, tool vocabulary, model/harness provenance, task prompt, messages, patch, resolution label, and verifier metadata. We distinguish verified success from a dataset's self-reported label and from an unlabeled trace. A trajectory enters supervised training only if its provenance and license pass review, the task is not held out, its conversation is parseable, its final patch is nonempty where required, and its success semantics are adequate for the condition. For corpora without explicit success labels, filtering rules are declared before training; unlabeled or synthetic traces are not described as verified successful demonstrations.
+
+\subsection{Agent interface and task isolation}
+The agent receives a repository checkout and a bounded tool interface for file inspection, search, editing, shell commands, Git, and test execution. Every task runs in a fresh container or equivalent isolation boundary with resource limits and pinned dependencies. The harness records the initial commit, task identifier, environment image, allowed network policy, tool calls and outputs, exit codes, wall time, token use, final diff, and cleanup status. Candidate evaluations share the same task setup and verifier version. Environment failures are recorded separately from agent failures and handled by preregistered retry rules.
+
+Task success is determined by benchmark-native executable tests or an explicit verifier. A valid patch must apply cleanly, modify only allowed repository paths, and pass the task's test criteria. Test outcomes are supplemented with regression checks to detect a patch that weakens or deletes tests. LLM-as-judge assessments, when used, are reported as secondary and cannot convert a verifier failure into a primary success. Any judge prompt, model, and disagreement analysis are archived.
+
+\subsection{Metrics}
+The primary endpoint is resolved-task rate, the fraction of eligible task-seed episodes passing the executable verifier. Secondary quality measures include test-pass fraction, patch validity, regression incidence, task-category performance, and performance on unseen repositories. Search efficiency includes improvement in resolved-task rate per candidate evaluation, per GPU-hour, per student-training token, and per teacher dollar. Operational metrics include tool calls, tool errors, wall-clock time, token use, memory, and environment failure rate. Population metrics include pairwise adapter-update distance, effective-update diversity, offspring retention relative to parents, and survival by lineage.
+
+We report both aggregate performance and cost because a method can improve success at impractical expense. Budget-normalized measures are not substitutes for the primary success rate: all denominators and accounting boundaries are shown. The exact evaluator versions, task counts, primary endpoint definition, and cost-accounting conventions for the final runs are \todo{insert frozen evaluation manifest and endpoint definitions}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Planned data roles and current audit status. Counts and terms are dataset-card claims pending pinned-revision inspection; they must not be read as downloaded or cleared training data.}
+\label{tab:data}
+\begin{tabularx}{\linewidth}{p{3.0cm}p{2.0cm}p{2.0cm}p{2.0cm}X}
+\toprule
+Source & Claimed scale & Declared terms & Role & Audit status \\
+\midrule
+OpenHands SFT & 491 rows & MIT & Initial SFT pilot & Card reviewed; row semantics and task lineage pending. \\
+SWE-Hero & 34,269; 2.4 GB & CC-BY-4.0 + source licenses & Filtered SFT candidate & Row-level license and success semantics pending. \\
+SWE-Zero & 318,115; 12.2 GB & CC-BY-4.0 + source licenses & Quarantined candidate & Execution-free traces; quality/provenance review pending; full materialization exceeds current 10 GB cap. \\
+Open-SWE-Traces & 489k config / 1.14M Hub; 97.9 GB & CC-BY-4.0 + repository SPDX & Selective streamed candidate & Counts disagree across card and Hub; configuration and leakage audit pending. \\
+SWE-Gym & 2,438 tasks & Verify upstream & Train/dev environment candidate & Repository/commit overlap audit pending. \\
+SWE-bench Verified & Held-out benchmark & Verify upstream & External evaluation & Reserve from training and teacher context. \\
+Terminal-Bench & Benchmark suite & Verify upstream & External evaluation & Task and environment manifest pending. \\
+\bottomrule
+\end{tabularx}
+\end{table}

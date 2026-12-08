@@ -1,0 +1,55 @@
+\section{Results}
+\label{sec:results}
+\subsection{CPU operator diagnostics}
+The CPU benchmark isolates tensor-space behavior from model capability. It samples synthetic low-rank target updates, applies a fixed catalog of six mutation and six crossover operations, and measures target-distance improvement, normalized parent-distance retention, runtime, and paired operator differences across 50 seeds. Bootstrap intervals use 5,000 resamples with base seed 2026. Intervals are descriptive and unadjusted for the 12 catalog entries.
+
+Factor interpolation improved the synthetic target-distance objective on all 50 seeds, with mean improvement $4.78657\times10^{-7}$ and 95\% bootstrap interval $[4.51848,5.04813]\times10^{-7}$. Effective-update interpolation and rank-4 SVD projection also improved all seeds. Effective interpolation had mean $3.54366\times10^{-7}$ (95\% interval $[3.31107,3.77284]\times10^{-7}$); the SVD operator had the same mean to the reported precision (95\% interval $[3.30260,3.76839]\times10^{-7}$). Extrapolative crossover had negative mean improvement ($-3.31993\times10^{-6}$; 95\% interval $[-3.48164,-3.16239]\times10^{-6}$) and no positive seeds. In paired comparisons against factor interpolation, effective/SVD crossover was lower by $1.24291\times10^{-7}$ on average, while extrapolative crossover was lower by $3.79859\times10^{-6}$. These values quantify behavior on this synthetic target construction only; the target geometry favors some operations by design and must not be interpreted as downstream utility.
+
+In a separate 1,000-seed invariance experiment, equivalent orthogonal reparameterizations of parent factors produced mean effective offspring differences of $9.1769\times10^{-3}$ for direct factor interpolation and $1.5187\times10^{-9}$ for effective-weight/SVD interpolation. The latter maximum was $1.8945\times10^{-8}$, consistent with floating-point discrepancy in this test. The diagnostic demonstrates that direct factor interpolation is representation dependent in the tested setting, while the tested effective/SVD implementations are numerically invariant under the sampled transformations. It does not establish that effective-weight operators preserve useful knowledge or improve coding behavior.
+
+\begin{table}[ht]
+\centering\small
+\caption{Selected synthetic 50-seed target-distance results. Improvement is defined by the benchmark as parent baseline distance minus offspring distance; positive values are better for this synthetic objective. Intervals are descriptive and unadjusted.}
+\label{tab:cpu}
+\begin{tabular}{lrrr}
+\toprule
+Operator & Mean improvement & 95\% bootstrap interval & Positive seeds \\
+\midrule
+Factor interpolation & $4.78657\times10^{-7}$ & $[4.51848,5.04813]\times10^{-7}$ & 50/50 \\
+Effective interpolation & $3.54366\times10^{-7}$ & $[3.31107,3.77284]\times10^{-7}$ & 50/50 \\
+SVD subspace & $3.54366\times10^{-7}$ & $[3.30260,3.76839]\times10^{-7}$ & 50/50 \\
+Extrapolative crossover & $-3.31993\times10^{-6}$ & $[-3.48164,-3.16239]\times10^{-6}$ & 0/50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The resumable synthetic pilot ran three generations with population size four. Its mean synthetic score was 0.009333 with zero-width interval at the reported resolution; this is a consequence of the toy setup and small run and carries no task-level interpretation. The complete CPU operator tables and figures are included in the review gallery and machine-readable CSV. Subspace-rotation mutation was approximately neutral relative to its paired Gaussian baseline in the target-distance diagnostic; other mutations had small positive mean differences in this synthetic setup. Full per-operator estimates, paired intervals, and retention/time fields are retained in \texttt{reports\_operator\_benchmark.md} and \texttt{paper/tables/cpu\_operator\_results.csv}.
+
+\subsection{Model and agent experiments}
+The CPU results do not substitute for model-backed experiments. The Qwen3.5-2B adapter compatibility run, data materialization and split audit, baseline training, coding-agent rollouts, teacher integration, and held-out evaluation are not represented as completed in the current run archive. Table~\ref{tab:mainresults} is the final reporting schema; each field is to be populated directly from the signed run manifests and task-level outputs. Cells remain explicit placeholders until those artifacts exist.
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{Primary model-backed results table. Resolved rate is the primary endpoint; compute and teacher cost are reported alongside it. Populate from the frozen evaluation manifest only.}
+\label{tab:mainresults}
+\begin{tabularx}{\linewidth}{lrrrrrr}
+\toprule
+Condition & Seeds & Tasks & Resolved (\%) & 95\% CI & GPU h & Teacher cost \\
+\midrule
+A Base & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & -- \\
+B SFT+LoRA & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & -- \\
+C Continued AdamW & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & -- \\
+D Fixed evolution & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & -- \\
+E Fixed PopuLoRA-style & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & -- \\
+F Derivative-free & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & -- \\
+G NSGA-II & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & -- \\
+H Teacher data & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & \todo{USD} \\
+I Teacher recipe & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & \todo{USD} \\
+J Teacher selection & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & \todo{USD} \\
+K Teacher-authored & \todo{n} & \todo{n} & \todo{rate} & \todo{CI} & \todo{h} & \todo{USD} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Hypothesis disposition}
+H1 and H2 cannot be evaluated from synthetic CPU diagnostics. H3 is supported only for the specific reparameterization test and implementations reported above; it is not generalized to all factorization changes or optimizer histories. H4 remains unresolved because no teacher cost/performance comparison is present. Final hypothesis dispositions and confidence intervals are \todo{insert after preregistered analysis is run}.

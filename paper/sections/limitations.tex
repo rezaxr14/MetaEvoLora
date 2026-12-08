@@ -1,0 +1,16 @@
+\section{Limitations and threats to validity}
+\paragraph{Empirical completion.} No GPU-backed model adaptation or coding-agent evaluation is reported in the current repository snapshot. CPU diagnostics do not establish agent capability. The central hypotheses remain unanswered until those experiments run. All relevant values are marked with \todo{} rather than estimated.
+
+\paragraph{External validity.} The target student is a single Qwen3.5-2B checkpoint and the proposed evaluation focuses on repository-level coding. Findings may not transfer to other model scales, architectures, coding environments, or non-coding agent tasks. The hybrid Qwen architecture also makes LoRA support dependent on a specific software stack and module inventory.
+
+\paragraph{Data provenance and licensing.} Current dataset counts and terms come from dataset cards and Hub listings, not full row-level inspection at pinned revisions. The mismatch in Open-SWE-Traces scale and the absence of explicit success labels in some corpora underline this limitation. No dataset is considered cleared for training until revisions, schema, licenses, lineage, and overlap checks are archived. Repository-disjoint splits are necessary but may not eliminate semantic or patch leakage.
+
+\paragraph{Benchmark validity and reward hacking.} Executable tests provide a stronger signal than text-only judgments, but tests can be incomplete, brittle, or exploitable. Task environments may differ in dependencies or hidden state. Cleanup patches and isolation controls must be audited. Benchmark contamination, known-task exposure, or an exploitable verifier invalidates performance claims.
+
+\paragraph{Synthetic diagnostic scope.} Synthetic targets are designed to reveal invariance and tensor behavior, not realistic downstream adaptation dynamics. Bootstrap intervals over synthetic seeds quantify variability under this simulator and do not support population-level claims about coding tasks. The target-distance metric is not a proxy validated against agent success.
+
+\paragraph{Teacher reproducibility and cost.} External teacher APIs may change model versions, sampling behavior, or pricing. Prompts and outputs can be archived, but exact replay may not be available. Teacher reasoning is not treated as evidence of causal mechanism unless the proposed code and controlled outcome support it. Full provider and cost metadata remain to be inserted.
+
+\paragraph{Statistical power.} The planned target of five seeds may be underpowered for small task-level effects, especially with repository clustering. The effective sample size depends on the number of independent repositories and tasks, not just model seeds. The final report should include uncertainty intervals and a sensitivity analysis rather than interpreting a non-significant result as equivalence.
+
+\paragraph{Novelty audit.} The related-work matrix is provisional and includes papers whose full code or methods have not been independently reproduced. Publication status and bibliographic metadata must be rechecked near submission. The novelty boundary is therefore framed as a hypothesis about a combination of features, not as an exhaustive priority claim.

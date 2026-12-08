@@ -1,0 +1,124 @@
+\section{Reproducibility protocol and run manifest}
+\label{app:protocol}
+\subsection{Required immutable artifacts}
+Every run must preserve: source commit; command line; resolved configuration; model ID and immutable revision; tokenizer revision; adapter configuration and module manifest; Python, CUDA, Torch, Transformers, PEFT, Accelerate, and Datasets versions; hardware and driver; random seed map; dataset and environment hashes; teacher model/version and prompt hash where used; budget ledger; task-level outcomes; traces; candidate lineage; and checkpoint hashes. A run is complete only if the final population and all intermediate candidates can be loaded and the summary report can be regenerated from raw records.
+
+\begin{table}[ht]
+\centering\small
+\caption{Minimum run manifest schema. Values are populated by the runner for each final experiment.}
+\label{tab:manifest}
+\begin{tabularx}{\linewidth}{p{3.4cm}X}
+\toprule
+Field & Required content \\
+\midrule
+Identity & Run ID, UTC timestamp, source commit, configuration hash, parent run and resume checkpoint. \\
+Model & Model name, immutable model/tokenizer revisions, architecture manifest, eligible modules, rank, scaling, trainable count. \\
+Runtime & OS/container image, Python and package versions, CPU/GPU model, VRAM, driver/CUDA, storage. \\
+Data & Dataset names/revisions, licensing review, split hash, dedup report, number of examples/tokens, filters. \\
+Search & Population size, parent selection, operator name/hash, proposal ID, mutation parameters, recovery updates. \\
+Evaluation & Task suite/revision, repository split, episode seeds, verifier and environment image hash, retry policy. \\
+Budget & Candidate count, rollouts, tokens, optimizer steps, GPU seconds, teacher requests/tokens/cost, storage. \\
+Outcome & Raw task statuses, patches, traces, failure classes, aggregate metric script and output hashes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Phased execution checklist}
+The runtime sequence is intentionally staged to catch expensive failures early:
+\begin{enumerate}
+  \item Capture environment hardware, disk, package and CUDA inventory; preserve the report.
+  \item Load the pinned Qwen3.5-2B checkpoint and enumerate text-backbone projections. Verify that the vision branch is excluded.
+  \item Inject LoRA in each supported projection family; check trainable counts, factor shapes, forward/backward, save/load, and merge/unmerge behavior.
+  \item Materialize only the small pilot corpus. Inspect rows and licenses, test parsers, then run provenance and repository-overlap checks before scaling.
+  \item Establish task container startup, reset, test execution, patch capture, cleanup, and verifier audit on a small set of environments.
+  \item Train and evaluate base and standard LoRA controls before launching evolutionary search.
+  \item Validate checkpoint resume and budget accounting using a small synthetic/model smoke run.
+  \item Execute pilot seeds and freeze the core comparison, analysis script, and stopping rules.
+  \item Run core seeds, then preregistered ablations, then held-out evaluations.
+\end{enumerate}
+
+\subsection{Ablation completion matrix}
+\begin{longtable}{p{7.0cm}p{3.0cm}p{5.0cm}}
+\caption{Ablation tracking schema. Status is to be updated from run manifests.}\\
+\toprule Ablation & Status & Required comparison / note \\
+\midrule\endfirsthead
+\toprule Ablation & Status & Required comparison / note \\
+\midrule\endhead
+No mutation & \todo{status} & Fixed crossover-only baseline. \\
+No crossover & \todo{status} & Mutation-only baseline. \\
+No teacher & \todo{status} & Same population and budget with fixed policy. \\
+No execution traces to teacher & \todo{status} & Isolate feedback modality. \\
+No module diagnostics & \todo{status} & Isolate tensor inspection channel. \\
+Teacher selection only & \todo{status} & Catalog selection versus teacher-authored code. \\
+No persistent memory & \todo{status} & Per-generation context versus accumulated history. \\
+No diversity archive & \todo{status} & Isolate diversity preservation. \\
+No gradient recovery & \todo{status} & Direct operator effect. \\
+Fixed mutation schedule & \todo{status} & Adaptive schedule contribution. \\
+Attention-only adapters & \todo{status} & Compare full text-backbone coverage. \\
+LoRA rank 8/16 & \todo{status} & Capacity and search-space effect. \\
+Population size 4/8 & \todo{status} & Diversity and resource trade-off. \\
+Alternative parent selection & \todo{status} & Selection mechanism sensitivity. \\
+Teacher identity & \todo{status} & Compare available independent teacher models. \\
+Teacher-generated data & \todo{status} & Data-generation path versus operator path. \\
+Teacher-modified optimizer & \todo{status} & Training-code baseline versus tensor operators. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Runtime and access transition}
+When Kaggle access becomes available, the first action is a credential-safe runtime preflight. Credentials are obtained only through the platform's secret store; they are never written into repository files, notebooks, stdout, or manifests. The preflight report determines package installation and feasible context length, batch size, sequence length, checkpointing, and number of population members. Checkpoints are written to durable working storage with resumable state. A Kaggle session ending is treated as an interruption, not as a completed run.
+
+\subsection{Teacher proposal record and memory lifecycle}
+Each teacher intervention is stored as a structured record rather than a free-form chat transcript alone. The record contains a proposal identifier; generation and parent candidate identifiers; the model/provider version; prompt and evidence hashes; allowed context summary; operator source and source hash; declared tensor keys and module scope; random seed; configuration; validation result; resource request; measured task outcomes; and a short post hoc interpretation. The raw request and response are retained for audit, while the structured fields enable analysis across generations.
+
+The proposal interface requires the teacher to state its hypothesis before seeing the candidate's outcome. A hypothesis names the observed failure or capability gap, the proposed tensor transformation, the predicted direction of change, the diagnostic that would falsify the prediction, and the budget consumed by the test. This ordering reduces retrospective explanation and makes negative interventions useful training signals for the meta-controller. A no-op proposal is valid and can be selected when the expected value of another candidate is lower than the cost or when diagnostics are inconclusive.
+
+Memory has three layers. The immutable event log stores every proposal and evaluation. The generation summary stores the population state, selected parents, and observed failure distribution at a particular checkpoint. The teacher-facing retrieval view stores concise summaries of prior interventions with their evidence strength and provenance. The view is rebuilt from the event log so that summarization errors do not overwrite raw evidence. Candidate outcomes are labeled as verified, invalid, incomplete, or unavailable; a teacher-generated explanation is never substituted for the executable record.
+
+To reduce leakage through memory, each evidence item is tagged as training, development, or held-out. The retrieval layer exposes only approved training and development evidence. Held-out results are sealed until final evaluation and cannot flow back into operator revision. Summaries must include the number of evaluated tasks and seeds, not only a score. When the number of episodes is too small to support a stable conclusion, the teacher receives that uncertainty label and may request another bounded measurement rather than generalize from a single success.
+
+Operator revision is versioned as a source-control change. Every child program records its parent program hash and a human-readable change description. If a revision fails static validation, tensor validation, isolation checks, or task evaluation, it remains in the lineage graph with the corresponding failure category. Rollback restores a previously validated version and does not erase the failed candidate. These records support analyses of operator survival, invalid-program frequency, change locality, repeated failure modes, and whether teacher-authored code converges to the fixed catalog or creates materially different transformations. All such measurements are generated from run logs: \todo{insert completed proposal counts, validity rates, and lineage statistics}.
+
+\section{Operator definitions and validation}
+\label{app:operators}
+Each operator is a deterministic function conditional on an explicit random generator and hyperparameter record. This makes repeated candidate creation auditable and prevents hidden global state. Tensor collections are keyed by stable module name. Unless an operator explicitly changes rank, each offspring retains the parent's configured rank and module inventory.
+
+\subsection{Mutation family}
+Let $\phi$ denote all adapter tensors, $\epsilon\sim\mathcal{N}(0,I)$, and $\eta$ the mutation magnitude. Gaussian mutation is $\phi'=\phi+\eta\epsilon$, optionally scaled by a recorded per-tensor norm. Layer-selective mutation samples a subset of layers and leaves the remainder unchanged. Component masking samples a Bernoulli mask $M$ and applies $\phi'=\phi+\eta(M\odot\epsilon)$. Singular-value mutation decomposes an effective update $\Delta W=U\Sigma V^\top$ and perturbs selected singular values, with clipping to finite nonnegative magnitudes when the configured operator requires it. Subspace rotation applies an orthogonal transformation to a chosen low-rank coordinate basis; its exact tensor action is recorded because basis rotations can preserve the represented update or alter it depending on whether the paired factor is transformed consistently. Adaptive-magnitude mutation scales $\eta$ according to a stated performance/diversity rule, not an unlogged heuristic.
+
+\subsection{Crossover family}
+Given parents $(A_1,B_1)$ and $(A_2,B_2)$, factor interpolation forms $A'=\lambda A_1+(1-\lambda)A_2$ and $B'=\lambda B_1+(1-\lambda)B_2$. The resulting product is generally not the interpolation of parent updates. Effective-update interpolation forms $\Delta W'=\lambda B_1A_1+(1-\lambda)B_2A_2$ and projects to the allowed rank by truncated SVD. Module-selective crossover inherits complete module pairs from one parent according to a recorded mask. Layer-wise crossover applies inheritance at the layer granularity. SVD-subspace crossover aligns or combines parent singular subspaces under a fixed algorithm and projects the result to rank $r$. DARE-style merge applies the declared random pruning/rescaling rule to task updates before summation; source method and deviation are recorded. Extrapolative crossover uses $\lambda$ outside $[0,1]$ and is treated as a high-risk operator because it can increase norm sharply.
+
+\subsection{Validation contract}
+Before an offspring reaches a model or task evaluator, the runner checks: identical expected key set; expected rank and factor orientation; compatible shape, device, and dtype; finite tensors; bounded Frobenius norms; bounded effective update norms; nonzero/allowed values; reproducible operator RNG state; and parent/child lineage. It then performs a forward-pass smoke check and serialization round trip in the model runtime. Rejection reasons are retained. Any clipping, normalization, or fallback behavior must be a named operation included in the experimental condition.
+
+\subsection{Basis non-identifiability}
+For any invertible $Q$, $B A=(B Q)(Q^{-1}A)$. Thus factor coordinates do not carry a unique semantic alignment across independently trained adapters. Interpolating $A$ and $B$ separately is only well motivated when the factors are aligned by a shared training history or a canonicalization method. Effective-update crossover removes this particular ambiguity at the cost of materializing dense updates and projecting back to a low-rank parameterization. The synthetic basis experiment tests orthogonal transformations, not all possible ill-conditioned invertible transformations, optimizer states, quantization effects, or model outcomes. The observed values are therefore a diagnostic rather than a universal guarantee.
+
+\section{Data governance and leakage audit}
+\label{app:data}
+\subsection{Audit stages}
+The data audit proceeds in a fixed order: snapshot dataset card and license declarations; pin immutable revisions; enumerate file shards and schema; inspect representative and edge-case rows; preserve source lineage fields; normalize repository and instance identifiers; compute hashes for prompts, patches, and trajectories; compare candidate corpora pairwise; identify benchmark overlap; create repository-disjoint splits; and write a signed manifest. Any missing license, ambiguous success label, unresolved benchmark overlap, or unsupported parser is a quarantine condition.
+
+\subsection{Duplicate signals}
+Exact duplicates are identified with stable hashes over normalized task text, patches, and trajectory records. Near duplicates use token-normalized task descriptions and patch similarity as review signals, not automatic proof of identity. Repository name, source commit, issue/instance ID, pull request, and benchmark aliases are compared separately. Duplicate counts are reported by field and dataset pair. De-duplication decisions preserve provenance and are reversible from the raw manifest.
+
+\subsection{Split construction}
+Train, development, and held-out partitions are assigned by repository group where possible. If a repository is too large or appears across sources, all related tasks are assigned to one partition. Test tasks, solutions, patches, and trajectories are withheld from teacher context and training. A split manifest stores the assignment rule, seed, row hashes, repository hashes, and benchmark exclusion list. If source metadata is too sparse for reliable repository grouping, the dataset is not used for a claim requiring repository-disjoint evaluation.
+
+\subsection{Current state}
+The repository contains dataset-card level counts, high-level licenses, provenance warnings, and empty split metadata. It does not contain downloaded corpora or a completed cross-source leakage report. The exact audit revision, duplicate totals, quarantined row counts, and train/development/test manifests remain \todo{populate only after the audit pipeline runs on pinned source revisions}.
+
+\section{Statistical analysis and reporting details}
+\label{app:statistics}
+\subsection{Primary estimate}
+For method $m$, define $Y_{m,s,r,i}\in\{0,1\}$ as success for seed $s$, repository cluster $r$, and task episode $i$. We report the macro-average across repositories as primary when task counts are unbalanced, plus micro-average for comparison. The primary contrast is paired by shared task episodes and seeds. The interval is obtained by resampling repository clusters, then seeds within clusters if the design supports it; if the number of clusters is too small, the limitation is stated and an alternative interval is supplied.
+
+\subsection{Multiplicity and uncertainty}
+One primary contrast is declared before final evaluation. Secondary core comparisons form a prespecified family adjusted with Holm's method. Operator-level exploratory comparisons are labeled exploratory and report unadjusted estimates alongside adjusted values. We report point estimates, uncertainty intervals, raw denominators, missing episodes, and the method used to handle environment failures. We do not interpret lack of statistical significance as evidence of equivalence. Equivalence requires a prespecified margin and adequate power.
+
+\subsection{Failure and cost analysis}
+Failure categories are assigned using a documented taxonomy: environment startup; tool misuse; repository localization; patch application; test interpretation; incomplete implementation; regression; timeout; invalid operator; numerical failure; and verifier failure. Categories may overlap and are reported with their definitions. Cost summaries report total and per-success resource use. For zero-success conditions, per-success cost is undefined and is reported as such rather than suppressed. Teacher cost includes input/output token charges and any tool execution billed to the provider; student cost includes accelerator and task-environment use.
+
+\subsection{Reproducible report generation}
+Raw episode records are the source of truth. A versioned analysis script generates all aggregate tables, confidence intervals, plots, and hypothesis dispositions. Each artifact records the input manifest hash and analysis commit. Manual edits to numerical results are prohibited; prose interpretation can be edited but must remain consistent with generated outputs. Missing outputs stay as explicit placeholders rather than being copied from interim logs.
+

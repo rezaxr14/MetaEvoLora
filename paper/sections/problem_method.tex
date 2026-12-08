@@ -1,0 +1,38 @@
+\section{Problem formulation and system method}
+\label{sec:method}
+\subsection{Optimization problem}
+Let $f_{\theta_0,\phi}(x)$ denote a student model with frozen pretrained parameters $\theta_0$ and LoRA parameters $\phi$. For task $i$, an agent policy interacts with an isolated software environment and produces trajectory $\tau_i$. The primary reward is a verifier outcome $r_i\in\{0,1\}$, with auxiliary diagnostics for patch validity, tests, tool errors, time, and token use. For a population $P_t=\{\phi_{t,1},\ldots,\phi_{t,N}\}$, the primary fitness estimate is the mean verified completion rate on a fixed development set $D_{dev}$:
+\begin{equation}
+  \widehat{F}(\phi;D_{dev})=\frac{1}{|D_{dev}|}\sum_{i\in D_{dev}} r_i(\phi).
+\end{equation}
+The evaluation contract, task split, and stochasticity control determine whether this estimate is comparable. For stochastic decoding, each candidate is evaluated with a shared set of task-seed pairs; repeated episodes are used when budget permits. Fitness is accompanied by cost and retention objectives rather than collapsed into one unreported scalar.
+
+\subsection{LoRA state and operator domains}
+For a pretrained linear map $W_0\in\mathbb{R}^{d_{out}\times d_{in}}$, a rank-$r$ LoRA adapter applies
+\begin{equation}
+ W(x)=W_0x+sBAx, \qquad A\in\mathbb{R}^{r\times d_{in}},\; B\in\mathbb{R}^{d_{out}\times r},
+\end{equation}
+where $s$ is the implementation's scaling coefficient. The complete adapter is a collection $\phi=\{(A_m,B_m)\}_{m\in\mathcal{M}}$ across eligible text-backbone modules. The initial target is Qwen3.5-2B, with the vision tower excluded. The precise revision, Transformers implementation, eligible module inventory, rank, scaling, trainable parameter count, and compatibility patch must be recorded from the runtime rather than inferred from a model card: \todo{insert pinned model revision, architecture manifest hash, module inventory and LoRA configuration}.
+
+An operator $g$ maps one or more parent adapters to offspring, $\phi'=g(\phi_{p_1},\dots,\phi_{p_k};z)$, where $z$ includes explicit randomness and optional hyperparameters. Every proposal is checked for module/key agreement, finite values, dtype/device compatibility, factor shapes, rank, and configured norm bounds. Invalid offspring are rejected and logged with a reason; no silent repair is applied unless that repair is itself an experimental condition.
+
+\subsection{Population initialization, selection, and survival}
+Initial candidates share the same frozen base checkpoint. Candidate diversity may come from independent SFT seeds, bootstrap resampling of approved training examples, and controlled adapter initialization differences. These sources are recorded separately so the analysis can distinguish optimization diversity from data-seed diversity. Population sizes are tested at 4 and, when budget allows, 8. Initial seed adapters are trained with matched token/update budgets. If independent SFT initialization is unavailable for a baseline, the deviation is explicit and the comparison is not presented as fully budget-matched.
+
+The fixed evolutionary reference uses parent selection with explicit fitness and diversity metadata. The multi-objective variant uses non-dominated sorting and crowding distance in the spirit of NSGA-II \citep{deb2002nsga2}. The archive preserves candidate lineage, score history, operator program and hash, seed, data manifest, parent IDs, training recovery, and resource consumption. The teacher may propose parent selection changes only in a separately labeled condition; otherwise selection remains fixed to isolate operator authorship.
+
+\subsection{Fixed operator catalog}
+The CPU implementation supplies a named catalog of mutations and crossovers. Mutation families include Gaussian perturbation, layer-selective perturbation, component masking, singular-value perturbation after SVD, subspace rotation, and adaptive-magnitude perturbation. Crossover families include factor interpolation, effective-update interpolation, module-selective inheritance, SVD subspace mixing, DARE-style merge, and extrapolative mixing. Full pseudocode and safeguards are in Appendix~\ref{app:operators}. These names identify implementation families, not assertions of faithful reproduction of any paper. Each operator's implementation hash and configuration are attached to every candidate.
+
+\subsection{Teacher proposal and revision loop}
+At generation $t$, the teacher receives a bounded evidence package: allowed adapter diagnostics, development-set summaries, operator histories, failure categories, compute usage, and the outcomes of previously exposed candidates. It does not receive held-out test tasks, reference patches, credentials, or hidden evaluation outcomes. The prompt requests (i) a falsifiable hypothesis, (ii) an operator program or a no-op decision, (iii) intended parent/module scope, (iv) expected effects and failure modes, and (v) a proposed evaluation budget. Proposal text, model identifier, prompt hash, output, source code, validation log, and result are stored append-only.
+
+The teacher may author a new operator or revise a previous one; it is not restricted to selecting from the catalog. It may also recommend no change when evidence is insufficient. This flexibility is important for the research question, but creates a substantial safety boundary. Static AST checks are only a preflight and are not a security sandbox. Arbitrary teacher-generated code must execute in a separately injected isolated runner with no network, secrets, host filesystem, or hidden task access. The current repository interface fails closed when such a runner is not provided. Until the isolated runtime is implemented and audited, teacher-authored code is not executed on sensitive or external infrastructure.
+
+\subsection{Candidate evaluation and optional recovery}
+Each validated offspring is evaluated on the same development task-seed panel as its parents. An optional gradient-based recovery phase may fine-tune the child on approved training data. Recovery is enabled only in conditions that explicitly include it and receives a matched update/token budget. A no-recovery condition isolates the direct effect of tensor operations. Evaluation order is randomized within a generation to reduce temporal/environment effects; task-level seeds and environment image hashes are shared across candidates where feasible.
+
+The full loop is illustrated in the review gallery (Figure~\ref{fig:workflow-gallery}).
+
+\subsection{Implementation state and interfaces}
+The repository currently contains dependency-light LoRA tensor operators, selection and budget accounting, synthetic benchmark runners, a proposal controller, a fail-closed operator validation interface, an executable verifier wrapper, and structured trace records. It does not yet contain a validated Qwen3.5 training runtime or a complete coding-agent benchmark integration. Runtime facts and remaining deliverables are tracked in the project state and implementation plan. For each eventual run, the manifest must include source commit, Python and library versions, model and dataset revisions, hardware, seed, configuration, environment image digest, and output hashes.

@@ -1,0 +1,46 @@
+\section{Experimental design}
+\subsection{Conditions and attribution}
+The core comparison is organized to identify the source of any improvement. All candidate methods start from the same pinned student checkpoint and use the same approved training examples within each seed. Methods are compared on the same development task panel; test tasks are evaluated only after model selection is complete. Table~\ref{tab:conditions} lists the planned conditions. Any method that cannot be implemented under the available budget is marked as unrun rather than silently omitted.
+
+\begin{table}[ht]
+\centering\small
+\caption{Core experimental conditions and attribution targets.}
+\label{tab:conditions}
+\begin{tabularx}{\linewidth}{c p{4.0cm} X}
+\toprule
+ID & Condition & What the contrast estimates \\
+\midrule
+A & Untuned base model & Reference capability of the shared starting checkpoint. \\
+B & Supervised fine-tuning with LoRA & Standard adaptation benefit. \\
+C & Continued AdamW LoRA training & Additional gradient optimization under the same data and update budget. \\
+D & Fixed genetic LoRA evolution & Benefit of population search with the project fixed catalog. \\
+E & PopuLoRA-style fixed operators & Closest fixed tensor-variation comparator; deviations documented. \\
+F & DE/JADE/SHADE or ESSA-style search & Derivative-free optimization comparator; exact chosen method frozen before final runs. \\
+G & NSGA-II-style population evolution & Role of multi-objective selection and diversity preservation. \\
+H & Teacher-generated SFT plus conventional LoRA & Contribution of teacher-produced data without tensor evolution. \\
+I & Teacher-modified training recipe & Teacher-directed training changes without genetic operator authorship. \\
+J & Teacher chooses from fixed operators & Value of teacher selection with the operator set held fixed. \\
+K & Teacher writes and revises operators & Full proposed condition: executable operator synthesis using accumulated evidence. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Conditions A--C establish capability references; D--G test fixed search mechanisms; H--I test alternative teacher-mediated routes; J isolates selection from code authorship; K tests the full proposal. The most diagnostic comparisons are K versus J (operator authorship), K versus D/E/F/G (adaptive versus fixed evolution), and K versus I (direct tensor evolution versus training-recipe edits). Results will be interpreted only where compute and data budgets meet the matching rules below.
+
+\subsection{Component ablations}
+The ablation matrix removes one component at a time where resources permit: no mutation; no crossover; no teacher; no teacher execution traces; no module diagnostics; teacher selection without code authorship; authored code without persistent memory; no diversity archive; no gradient recovery; fixed versus teacher-adaptive mutation rates; attention-only versus full text-backbone adapters; rank 8 versus 16; population 4 versus 8; alternative parent selection; teacher identity; generated versus fixed training data; and fixed versus teacher-modified optimizers. Pilot results may prioritize the final subset, but the selection rule and all omitted ablations are reported. A full matrix with run status and reason is provided in Appendix~\ref{app:protocol}.
+
+\subsection{Budget matching}
+Each run declares a budget before execution. The budget tracks candidate adapters created and evaluated, environment rollouts, student training tokens, optimizer updates, accelerator time, teacher requests, teacher input/output tokens, storage, and estimated API cost. Candidate count alone is insufficient because recovery training and teacher context may dominate cost. For a primary comparison, we match evaluation episodes and student-training budgets; teacher calls are separately measured rather than hidden inside the method. Where exact matching is impossible, we provide a performance-cost curve and identify the mismatch. The budget ledger uses an explicit accounting class for every event.
+
+\subsection{Seeds, blocking, and run order}
+Pilot comparisons target at least three independent seeds and the core study targets five, subject to the declared compute ceiling. A seed indexes data bootstrap, adapter initialization where applicable, evolutionary randomness, and decoding/environment stochasticity according to a documented seed map. Shared task-seed blocks are used for paired comparisons. Runs are grouped by hardware and environment version, with method order randomized within a block when practical. Interrupted jobs resume from a checkpoint carrying population tensors, random-generator state, archive, and manifest; partial runs retain their status and are not counted as completed replicates.
+
+\subsection{Statistical plan}
+For task-level binary success, we report counts and rates with 95\% uncertainty intervals clustered at the repository level when repository clustering is available. Paired method contrasts use matched task-seed outcomes and a paired bootstrap over the declared sampling unit; exact or asymptotic paired binary tests are used as appropriate. Continuous secondary measures are reported with paired differences and confidence intervals. Effect sizes accompany $p$-values. We correct family-wise exploratory comparisons using Holm's procedure and distinguish confirmatory endpoints from exploratory analyses. The seed is not treated as the sole independent unit when many task outcomes share a repository. The statistical unit, bootstrap cluster, multiplicity family, and interval method are frozen in the analysis script: \todo{insert analysis commit and prespecified comparison families}.
+
+\subsection{Stopping, selection, and test discipline}
+Development results may guide operator revision and model selection. Final held-out task sets are used once for the selected candidates and controls, under the same protocol. If repeated test access is unavoidable, it is recorded and the benchmark is treated as development evidence thereafter. Stopping rules cap GPU hours, teacher calls, and candidate evaluations; no open-ended generation loop is allowed. A candidate is selected using the preregistered development objective and cost constraint, never by test score. Failed and invalid candidates remain in the archive and are included in accounting.
+
+\subsection{Threat controls}
+Potential reward hacking includes deleting tests, weakening assertions, modifying harness files, exploiting fixture leakage, returning early, relying on network access, or targeting known benchmark solutions. The harness limits writable paths, validates patches, executes hidden regression checks where available, disables unauthorized network access, and compares test files before and after the agent run. A red-team checklist is applied to each new environment image. Any unresolved exploit blocks benchmark-level claims. The exact cleanup patch and audit evidence for the chosen task harness are \todo{insert environment commit, exploit checklist, and audit disposition}.
