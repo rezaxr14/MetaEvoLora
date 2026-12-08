@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import tempfile
+from numbers import Integral
 from pathlib import Path
 
 import numpy as np
@@ -58,12 +59,15 @@ def _write_json_atomic(path: Path, payload: dict) -> None:
 
 
 def run(generations: int, population_size: int, seed: int, output: Path) -> dict:
-    if isinstance(generations, bool) or not isinstance(generations, int) or generations < 1:
+    if isinstance(generations, bool) or not isinstance(generations, Integral) or generations < 1:
         raise ValueError("generations must be a positive integer")
-    if isinstance(population_size, bool) or not isinstance(population_size, int) or population_size < 2:
+    if isinstance(population_size, bool) or not isinstance(population_size, Integral) or population_size < 2:
         raise ValueError("population_size must be an integer of at least two")
-    if isinstance(seed, bool) or not isinstance(seed, int):
-        raise ValueError("seed must be an integer")
+    if isinstance(seed, bool) or not isinstance(seed, Integral) or seed < 0:
+        raise ValueError("seed must be a non-negative integer")
+    generations = int(generations)
+    population_size = int(population_size)
+    seed = int(seed)
     output.parent.mkdir(parents=True, exist_ok=True)
     checkpoint = output.with_suffix(".checkpoint.json")
     spec = AdapterSpec(rank=4, alpha=8)
