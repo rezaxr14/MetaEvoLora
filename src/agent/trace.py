@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Mapping
 
 
 @dataclass
@@ -16,9 +19,15 @@ class RolloutTrace:
     started_at: float = field(default_factory=time.time)
 
     def record(self, kind: str, **payload: object) -> None:
+        if not isinstance(kind, str) or not kind:
+            raise ValueError("event kind must be a non-empty string")
+        if {"kind", "timestamp"} & payload.keys():
+            raise ValueError("event payload cannot override reserved fields")
         self.events.append({"timestamp": time.time(), "kind": kind, **payload})
 
-    def finish(self, result: dict) -> None:
+    def finish(self, result: Mapping[str, object]) -> None:
+        if not isinstance(result, Mapping):
+            raise ValueError("verifier result must be a mapping")
         self.record("verifier_result", **result)
 
     def to_dict(self) -> dict:
@@ -26,4 +35,17 @@ class RolloutTrace:
 
     def write_json(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(self.to_dict(), indent=2))
+        payload = json.dumps(self.to_dict(), indent=2, allow_nan=False)
+        descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary_name, path)
+        except BaseException:
+            try:
+                os.unlink(temporary_name)
+            except FileNotFoundError:
+                pass
+            raise
