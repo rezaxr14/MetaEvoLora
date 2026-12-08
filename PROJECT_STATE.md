@@ -65,7 +65,7 @@ Updated 2026-12-08.
 
 ## In progress
 
-- The latest PDF is 38 pages total: approximately 30 pages through the appendices, two reference pages, and six post-reference generated review-gallery pages. The latest gallery figure visualizes default-config rank-linear LoRA parameter costs and explicitly retains the checkpoint-specific TODO.
+- The latest PDF is 38 pages total: approximately 30 pages through the appendices, two reference pages, and six post-reference generated review-gallery pages. The latest gallery figure visualizes default-config rank-linear LoRA parameter costs and explicitly retains the checkpoint-specific TODO. The TODO register contains 89 nonempty placeholders, including that inventory item.
 
 - Compare the preliminary Transformers-default text-backbone inventory against the exact Qwen3.5-2B checkpoint config when that config is available.
 - Audit dataset schemas, provenance, licenses, and repository-disjoint splits.

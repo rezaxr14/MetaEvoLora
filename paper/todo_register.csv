@@ -25,6 +25,7 @@ sections/data_evaluation.tex,5,fill from immutable dataset manifests and reviewe
 sections/data_evaluation.tex,20,insert frozen evaluation manifest and endpoint definitions
 sections/experimental_design.tex,40,insert analysis commit and prespecified comparison families
 sections/experimental_design.tex,46,"insert environment commit, exploit checklist, and audit disposition"
+sections/figure_gallery.tex,44,inventory the pinned Qwen3.5-2B checkpoint configuration
 sections/problem_method.tex,15,"insert pinned model revision, architecture manifest hash, module inventory and LoRA configuration"
 sections/related_work.tex,19,"replace provisional group-author entries with verified author lists, venue/status, and stable versions for the 2026 and under-review works"
 sections/results.tex,28,n
