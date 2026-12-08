@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
+import tempfile
+from numbers import Integral
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +24,10 @@ def reparameterize(adapter: Adapter, seed: int) -> Adapter:
 
 
 def run(seeds: int = 1000, output: Path = Path("experiments/results/basis_invariance.csv")) -> list[dict]:
+    if isinstance(seeds, bool) or not isinstance(seeds, Integral) or seeds < 1:
+        raise ValueError("seeds must be a positive integer")
+    seeds = int(seeds)
+    output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     spec = AdapterSpec(rank=4, alpha=8)
     shapes = {"attn.q_proj": (16, 16), "ffn.up_proj": (24, 16)}
@@ -36,10 +43,23 @@ def run(seeds: int = 1000, output: Path = Path("experiments/results/basis_invari
             direct_effective = np.concatenate([direct.effective(name).ravel() for name in shapes])
             equivalent_effective = np.concatenate([equivalent.effective(name).ravel() for name in shapes])
             rows.append({"seed": seed, "operator": operator, "effective_difference": float(np.linalg.norm(direct_effective - equivalent_effective)), "direct_norm": float(np.linalg.norm(direct_effective))})
-    with output.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{output.name}.", suffix=".tmp", dir=output.parent
+    )
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_name, output)
+    except BaseException:
+        try:
+            os.unlink(temporary_name)
+        except FileNotFoundError:
+            pass
+        raise
     return rows
 
 

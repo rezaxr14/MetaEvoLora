@@ -68,3 +68,4 @@
 - Added JSON-safe sandbox identity and limit metadata to teacher validation records so proposal outcomes carry the executor version and configuration.
 - Extended the Kaggle preflight to report Bubblewrap version and required namespace capability using a bounded read-only no-op process.
 - Added a deterministic repository-disjoint split utility with quarantine, cross-partition exact-leakage checks, and a hash-backed manifest plus row-assignment sidecar; no split output was created because the workspace has no materialized dataset rows.
+- Aligned the basis-invariance diagnostic's seed validation and atomic CSV output with the fixed-operator benchmark.

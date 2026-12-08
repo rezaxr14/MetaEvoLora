@@ -54,6 +54,7 @@ Updated 2026-12-08.
 - Teacher proposal validation records now include the Bubblewrap version, executable path, namespace configuration, and resource limits when the supplied runner exposes a manifest.
 - Kaggle preflight now records Bubblewrap version and probes whether its required namespaces can launch a read-only `/usr/bin/true` process; the probe result remains pending on the target runtime.
 - Added a streaming JSONL split materializer that keeps normalized repositories together, quarantines rows without repository metadata, checks exact task/commit/patch overlap across partitions, and records deterministic assignments, row hashes, and file hashes. It has not been run because no dataset rows are materialized.
+- Hardened the basis-invariance diagnostic to reject invalid seed counts and atomically replace its CSV output, matching the fixed-operator benchmark's reproducibility behavior.
 
 ## In progress
 
