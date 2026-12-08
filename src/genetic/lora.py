@@ -135,6 +135,8 @@ def random_adapter(module_shapes: Mapping[str, Tuple[int, int]], spec: AdapterSp
 
 def _module_subset(names: Iterable[str], fraction: float, rng: np.random.Generator) -> set[str]:
     names = list(names)
+    if fraction == 0:
+        return set()
     count = max(1, int(round(len(names) * fraction)))
     return set(rng.choice(names, size=min(count, len(names)), replace=False).tolist())
 

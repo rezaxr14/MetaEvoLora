@@ -41,6 +41,7 @@ Updated 2026-12-08.
 - Teacher proposal memory now validates JSONL objects with line-specific errors and atomically replaces its persisted history on append, rejecting non-finite JSON values.
 - Random adapter construction now validates module shape mappings, positive integer dimensions, adapter specs, and integer seeds before allocating tensors.
 - Adapter validation now checks container/type invariants, and archive insertion rejects invalid generations and non-finite or malformed fitness metrics before recording results.
+- Layer-selective mutation now treats a zero module fraction as a true no-op.
 
 ## In progress
 

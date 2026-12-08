@@ -55,3 +55,4 @@
 - Made teacher proposal memory loading strict and append writes atomic, including strict JSON serialization for finite values.
 - Added early validation and integer normalization for synthetic adapter shape dimensions and seeds.
 - Hardened adapter container checks and archive insertion so malformed generations or invalid fitness values cannot enter synthetic result records.
+- Corrected layer-selective mutation so `fraction=0` selects no modules and leaves all factor tensors unchanged.
