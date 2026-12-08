@@ -9,6 +9,7 @@ publication.
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import json
 import math
@@ -46,6 +47,22 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _fsync_directory(path: Path) -> None:
+    """Persist directory entries on filesystems that support directory fsync."""
+    if os.name != "posix":
+        return
+    descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        try:
+            os.fsync(descriptor)
+        except OSError as exc:
+            unsupported = {errno.EINVAL, getattr(errno, "ENOTSUP", errno.EINVAL)}
+            if exc.errno not in unsupported:
+                raise
+    finally:
+        os.close(descriptor)
 
 
 def _validate_proportions(train: float, validation: float, test: float) -> dict[str, float]:
@@ -99,7 +116,8 @@ def materialize_splits(
     """Write train/validation/test/quarantine JSONL plus a reproducible manifest.
 
     ``output`` must not already exist. Temporary files are removed if parsing,
-    overlap validation, or publication fails.
+    overlap validation, or publication fails. Completed files are synced before
+    the staging directory is atomically renamed into place.
     """
     if isinstance(seed, bool) or not isinstance(seed, Integral) or seed < 0:
         raise ValueError("seed must be a non-negative integer")
@@ -164,6 +182,9 @@ def materialize_splits(
                     "split": split,
                 }, sort_keys=True, allow_nan=False) + "\n")
                 counts[split] += 1
+            for stream in (*handles.values(), row_index):
+                stream.flush()
+                os.fsync(stream.fileno())
         finally:
             for stream in handles.values():
                 stream.close()
@@ -232,7 +253,9 @@ def materialize_splits(
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
+        _fsync_directory(temporary)
         os.replace(temporary, output)
+        _fsync_directory(output.parent)
         return manifest
     except BaseException:
         shutil.rmtree(temporary, ignore_errors=True)
