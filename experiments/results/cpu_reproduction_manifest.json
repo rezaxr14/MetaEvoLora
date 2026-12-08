@@ -12,7 +12,7 @@
     "python -m src.models.summarize_qwen_inventory",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T20:55:33.098571+00:00",
+  "created_at_utc": "2026-12-08T21:05:39.864132+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -63,8 +63,8 @@
       "size_bytes": 111523
     },
     "kaggle/README.md": {
-      "sha256": "09b59cb4b9a17ff3715da2c77ee4de62bcf4e6e17ddfbb832388333717dbaf06",
-      "size_bytes": 5627
+      "sha256": "04705cd617b801b0c7382c7e6099249714cd6be08019014bf078cde135e297e3",
+      "size_bytes": 7191
     },
     "paper/figures/basis_condition_sweep.png": {
       "sha256": "d3fe97f56f4f5acff18d69e00be2022bea40596521962b2a2f995da7998800f2",
@@ -187,8 +187,8 @@
       "size_bytes": 14439
     },
     "src/evaluation/session.py": {
-      "sha256": "3bddd5b520eb47fbd7d8f4bdd8c039fbfc3a755c785785b6e09314121a016d61",
-      "size_bytes": 8133
+      "sha256": "80563179d9659ffb00cc3ed7037c56c47427c94803c429f4b2337221b5be76bb",
+      "size_bytes": 8207
     },
     "src/genetic/torch_adapter.py": {
       "sha256": "ea1ed94256cde7e75f4125b7236ed3b5c2bbb78048b2d606bd104f2a8f243934",
@@ -211,12 +211,16 @@
       "size_bytes": 3029
     },
     "src/orchestration/cpu_reproduction_manifest.py": {
-      "sha256": "be7e6beece6fc2ee3df16a0c36aba80261b5235e526d4a3eb6546297af2f6a2e",
-      "size_bytes": 7080
+      "sha256": "30b130b875b6f9a6cf968fb77db12de83e1dff6b555aa9a0a5b3f4e10a309124",
+      "size_bytes": 7119
     },
     "src/orchestration/operator_benchmark.py": {
       "sha256": "e544298d09df95298566743f25bee70d7602d28d177bc7a33c17f16f1c285895",
       "size_bytes": 3533
+    },
+    "src/orchestration/run_ledger.py": {
+      "sha256": "e2d0d888fe34c9de2ec9795b01ab3e513fe85c681c9129c8ff9310d186de432b",
+      "size_bytes": 20782
     }
   },
   "limitations": [
@@ -232,6 +236,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "9a3acaab200f1d787c71954737f30304c860c54b",
+  "source_commit": "7b37114a3a5e7f977f85b6a5a2a4372a5eeb2707",
   "working_tree_clean_before_manifest": true
 }
