@@ -31,6 +31,7 @@ Updated 2026-12-08.
 - Tightened compute-budget accounting so discrete counts accept only whole-number values and all initialized counters/limits are validated for type, finiteness, and non-negativity.
 - Teacher-controller postconditions now independently verify runner output keys, factor pairs, shapes, floating dtypes, and finiteness; injected runners receive copies of the input factors.
 - Made the synthetic pilot checkpoint resumable with the actual NumPy generator state, archived records, configuration checks, atomic writes, and deterministic migration from the earlier checkpoint format.
+- Hardened bootstrap analysis inputs to reject invalid sample counts, confidence levels, non-finite values, and mismatched paired observations.
 
 ## In progress
 
