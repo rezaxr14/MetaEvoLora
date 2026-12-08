@@ -10,7 +10,7 @@
     "python -m src.models.summarize_qwen_inventory",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T20:46:02.421328+00:00",
+  "created_at_utc": "2026-12-08T20:47:51.609747+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -149,8 +149,8 @@
       "size_bytes": 2416
     },
     "paper/todo_register.csv": {
-      "sha256": "02b6a29c58b0f149c624e685d77e9f7942e4c1e9bb0f9a3f22dd47400ab01e44",
-      "size_bytes": 3476
+      "sha256": "17f2f7c0fecc3f2cd2a102bce63f556239b4b68fa693d79e5e0e06ef588601a3",
+      "size_bytes": 3564
     },
     "research/novelty_audit.md": {
       "sha256": "7b326a73a32a1db2e5fbd8575638fad4dfba9d6dbde03de9a9330ce38c9787f6",
@@ -226,6 +226,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "6f6c8908b5b9f722aef6e7846450de8d64e29655",
+  "source_commit": "914f2b1ffc627eb48fb204ab20bff05d49ea0e8a",
   "working_tree_clean_before_manifest": true
 }
