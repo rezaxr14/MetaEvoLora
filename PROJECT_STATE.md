@@ -49,6 +49,7 @@ Updated 2026-12-08.
 - Restored and newly added adapter archive records now share validation for non-negative seeds/generations, finite fitness, metadata, and module names.
 - Figure generation now validates CSV schemas and balanced seed coverage, rejects duplicate/non-finite rows, and replaces image outputs atomically.
 - Expanded the synthetic fixed-operator diagnostic to 100 seeds and regenerated its CSV report, manuscript table source, and review figure; model-backed claims remain unchanged.
+- The manuscript table generator now rejects duplicated/unbalanced rows, inconsistent operators, non-finite measurements, and inconsistent improvement calculations before atomically writing CSV and LaTeX outputs.
 
 ## In progress
 

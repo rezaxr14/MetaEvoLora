@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import csv
+import math
+import os
 import statistics
 import sys
+import tempfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -21,15 +24,107 @@ FIELDS = [
 ]
 
 
-def read_rows(path: Path) -> list[dict[str, str]]:
+def read_rows(path: Path, required: set[str]) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as stream:
-        return list(csv.DictReader(stream))
+        reader = csv.DictReader(stream)
+        if reader.fieldnames is None:
+            raise ValueError(f"{path}: missing CSV header")
+        if len(reader.fieldnames) != len(set(reader.fieldnames)):
+            raise ValueError(f"{path}: duplicate CSV column names")
+        missing = required.difference(reader.fieldnames)
+        if missing:
+            raise ValueError(f"{path}: missing required columns: {', '.join(sorted(missing))}")
+        rows = list(reader)
+    if not rows:
+        raise ValueError(f"{path}: CSV contains no data rows")
+    for line_number, row in enumerate(rows, start=2):
+        if None in row or any(row.get(field) is None for field in required):
+            raise ValueError(f"{path}:{line_number}: malformed CSV row")
+    return rows
+
+
+def _seed(row: dict[str, str], path: Path, line_number: int) -> int:
+    try:
+        value = int(row["seed"])
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{path}:{line_number}: seed must be an integer") from exc
+    if value < 0:
+        raise ValueError(f"{path}:{line_number}: seed cannot be negative")
+    return value
+
+
+def _metric(row: dict[str, str], field: str, path: Path, line_number: int) -> float:
+    try:
+        value = float(row[field])
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{path}:{line_number}: {field} must be numeric") from exc
+    if not math.isfinite(value):
+        raise ValueError(f"{path}:{line_number}: {field} must be finite")
+    return value
+
+
+def _require_balanced_seeds(path: Path, seeds_by_operator: dict[str, set[int]]) -> None:
+    if not seeds_by_operator:
+        raise ValueError(f"{path}: no operator rows found")
+    expected = next(iter(seeds_by_operator.values()))
+    for operator, seeds in seeds_by_operator.items():
+        if seeds != expected:
+            raise ValueError(f"{path}: operator {operator!r} has an unbalanced seed set")
+
+
+def _atomic_text(path: Path, contents: str) -> None:
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+    )
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="") as stream:
+            stream.write(contents)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_name, path)
+    except BaseException:
+        try:
+            os.unlink(temporary_name)
+        except FileNotFoundError:
+            pass
+        raise
 
 
 def build() -> list[dict[str, object]]:
+    benchmark_path = ROOT / "experiments/results/operator_benchmark.csv"
     grouped: dict[str, list[dict[str, str]]] = defaultdict(list)
-    for row in read_rows(ROOT / "experiments/results/operator_benchmark.csv"):
-        grouped[row["operator"]].append(row)
+    benchmark_rows = read_rows(
+        benchmark_path,
+        {"seed", "family", "operator", "parent_error", "child_error", "improvement", "retention", "elapsed_seconds"},
+    )
+    seen_pairs = set()
+    family_by_operator = {}
+    seeds_by_operator: dict[str, set[int]] = defaultdict(set)
+    for line_number, row in enumerate(benchmark_rows, start=2):
+        seed = _seed(row, benchmark_path, line_number)
+        family = row["family"]
+        operator = row["operator"]
+        if family not in {"mutation", "crossover"} or not operator:
+            raise ValueError(f"{benchmark_path}:{line_number}: invalid operator family or name")
+        if operator in family_by_operator and family_by_operator[operator] != family:
+            raise ValueError(f"{benchmark_path}:{line_number}: operator {operator!r} appears in multiple families")
+        family_by_operator[operator] = family
+        pair = (seed, operator)
+        if pair in seen_pairs:
+            raise ValueError(f"{benchmark_path}:{line_number}: duplicate seed/operator pair {pair!r}")
+        seen_pairs.add(pair)
+        seeds_by_operator[operator].add(seed)
+        parent_error = _metric(row, "parent_error", benchmark_path, line_number)
+        child_error = _metric(row, "child_error", benchmark_path, line_number)
+        improvement = _metric(row, "improvement", benchmark_path, line_number)
+        _metric(row, "retention", benchmark_path, line_number)
+        elapsed = _metric(row, "elapsed_seconds", benchmark_path, line_number)
+        if parent_error < 0 or child_error < 0 or elapsed < 0:
+            raise ValueError(f"{benchmark_path}:{line_number}: distances and runtime cannot be negative")
+        if not math.isclose(improvement, parent_error - child_error, rel_tol=1e-10, abs_tol=1e-18):
+            raise ValueError(f"{benchmark_path}:{line_number}: improvement does not match parent minus child error")
+        grouped[operator].append(row)
+    _require_balanced_seeds(benchmark_path, seeds_by_operator)
 
     output: list[dict[str, object]] = []
     for index, (operator, rows) in enumerate(grouped.items()):
@@ -53,9 +148,29 @@ def build() -> list[dict[str, object]]:
             "interpretation": "synthetic tensor-space metric only",
         })
 
+    invariance_path = ROOT / "experiments/results/basis_invariance.csv"
     invariant: dict[str, list[float]] = defaultdict(list)
-    for row in read_rows(ROOT / "experiments/results/basis_invariance.csv"):
-        invariant[row["operator"]].append(float(row["effective_difference"]))
+    invariance_seeds: dict[str, set[int]] = defaultdict(set)
+    seen_invariance = set()
+    invariance_rows = read_rows(
+        invariance_path, {"seed", "operator", "effective_difference", "direct_norm"}
+    )
+    for line_number, row in enumerate(invariance_rows, start=2):
+        seed = _seed(row, invariance_path, line_number)
+        operator = row["operator"]
+        if not operator:
+            raise ValueError(f"{invariance_path}:{line_number}: operator name cannot be empty")
+        pair = (seed, operator)
+        if pair in seen_invariance:
+            raise ValueError(f"{invariance_path}:{line_number}: duplicate seed/operator pair {pair!r}")
+        seen_invariance.add(pair)
+        invariance_seeds[operator].add(seed)
+        effective_difference = _metric(row, "effective_difference", invariance_path, line_number)
+        direct_norm = _metric(row, "direct_norm", invariance_path, line_number)
+        if effective_difference < 0 or direct_norm < 0:
+            raise ValueError(f"{invariance_path}:{line_number}: differences and norms cannot be negative")
+        invariant[operator].append(effective_difference)
+    _require_balanced_seeds(invariance_path, invariance_seeds)
     for operator, values in invariant.items():
         output.append({
             "experiment": "basis_invariance",
@@ -134,13 +249,19 @@ def build_latex_table(rows: list[dict[str, object]]) -> str:
 
 
 def main() -> None:
-    OUT.parent.mkdir(parents=True, exist_ok=True)
     rows = build()
-    with OUT.open("w", newline="", encoding="utf-8") as stream:
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    from io import StringIO
+    stream = StringIO(newline="")
+    try:
         writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    TEX_OUT.write_text(build_latex_table(rows), encoding="utf-8")
+        csv_text = stream.getvalue()
+    finally:
+        stream.close()
+    _atomic_text(OUT, csv_text)
+    _atomic_text(TEX_OUT, build_latex_table(rows))
     print(OUT)
 
 
