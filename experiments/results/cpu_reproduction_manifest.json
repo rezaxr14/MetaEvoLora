@@ -8,7 +8,7 @@
     "cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex (run BibTeX and LaTeX again to resolve references)",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T20:19:50.974466+00:00",
+  "created_at_utc": "2026-12-08T20:21:46.417567+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -51,8 +51,8 @@
       "size_bytes": 163981
     },
     "kaggle/README.md": {
-      "sha256": "b3e8f4bffae66d04958da04584092617370e356ed42dbfc1eb8b870819d2826d",
-      "size_bytes": 2832
+      "sha256": "a9ac16ad7aa418683885bb1eaee327badf78b66e05cbdb7ec8b573fd13c13087",
+      "size_bytes": 3188
     },
     "paper/figures/basis_condition_sweep.png": {
       "sha256": "d3fe97f56f4f5acff18d69e00be2022bea40596521962b2a2f995da7998800f2",
@@ -147,16 +147,16 @@
       "size_bytes": 7461
     },
     "src/evaluation/__init__.py": {
-      "sha256": "59ce7d94593cc4546c7faf458fcca2defa79ca73afa6aa26a4fede0a2653153d",
-      "size_bytes": 307
+      "sha256": "b9b34ac9f184c06db9369220d4727bcb2617db611a3a726a32ca3f9061cbcdad",
+      "size_bytes": 357
     },
     "src/evaluation/bubblewrap_task_runner.py": {
       "sha256": "ac45bdc894db69eaf5049201268883badeb1c4b0f461df39d66f8162222e224a",
       "size_bytes": 14439
     },
     "src/evaluation/session.py": {
-      "sha256": "1ca732db0c4701a9c9454c45bf603ecdab9944f8e0b440832b49956ff06fdb1e",
-      "size_bytes": 6167
+      "sha256": "3bddd5b520eb47fbd7d8f4bdd8c039fbfc3a755c785785b6e09314121a016d61",
+      "size_bytes": 8133
     },
     "src/orchestration/basis_condition_sweep.py": {
       "sha256": "2fe4b9202286628ba5d91fbe5e7f95cc42c9ac429808a7ba77672d1ccd46217a",
@@ -188,6 +188,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "bbeae5f75da8e31a70aca20ac84671e9d0a0ac46",
+  "source_commit": "4d7ee98c0d47aa9905c04a67a2d60a1c53ea8ed7",
   "working_tree_clean_before_manifest": true
 }
