@@ -47,6 +47,10 @@ the NumPy evolutionary factors and materialized PyTorch linear-like modules.
 Validate it against the pinned Qwen projection classes and PEFT checkpoint
 format before using it for model-backed experiments; it does not replace that
 compatibility work.
+For a no-download preliminary source inventory, run
+`python -m src.models.inspect_qwen --local-default`; its manifest is not a
+replacement for `inspect_qwen.py Qwen/Qwen3.5-2B` with the exact checkpoint
+configuration available.
 
 ## 4. Audit and materialize data
 
