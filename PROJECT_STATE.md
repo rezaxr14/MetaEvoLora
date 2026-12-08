@@ -71,11 +71,13 @@ Updated 2026-12-08.
 - Run the new preflight first when Kaggle becomes available, then pin packages to its preinstalled CUDA/PyTorch image.
 - Materialize only the small SFT pilot after schema and overlap checks.
 - Implement the agent harness and controlled evaluation runner.
+- Connect the Bubblewrap task-process runner to the eventual agent/tool loop and immutable benchmark verifier, then confirm namespace support and audit reward-hacking controls on Kaggle.
 
 ## Blockers and assumptions
 
 - No GPU or model weights are present in this CPU workspace, so no claim about training quality or coding-task performance is made here.
-- The current executable verifier provides patch checks and bounded subprocess output/time handling, but it is not a filesystem/network sandbox. `BubblewrapOperatorRunner` is scoped to teacher-authored tensor operators; a separate isolated repository-task runner and harness audit are still required before untrusted agent-task execution.
+- The current executable verifier provides patch checks and bounded subprocess output/time handling, but it is not a filesystem/network sandbox. Use the new `BubblewrapTaskRunner` for repository-task processes only after confirming target namespace support and completing the harness audit; `BubblewrapOperatorRunner` remains scoped to teacher-authored tensor operators.
+- Added `BubblewrapTaskRunner` with fail-closed network/user/PID namespaces, bounded process resources/output, a writable task mount, and an optional separate read-only verifier harness mount. Target-runtime namespace support and end-to-end harness auditing remain pending.
 - The current operator implementation is a research baseline. It does not claim faithful reproduction of PopuLoRA, EvoPref, or any other paper until their full methods and code are checked.
 - Teacher API identifiers and endpoints are intentionally unresolved until the execution environment exposes them.
 - Direct arXiv/ACL/Crossref requests remain blocked, so some bibliography metadata is still flagged. DARWIN v2 and OPAL software repositories were independently inspected through GitHub at pinned commits; this does not replace verification of full paper metadata or experiments.

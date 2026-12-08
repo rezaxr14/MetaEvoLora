@@ -26,6 +26,17 @@ python -m src.kaggle_preflight --output /kaggle/working/kaggle_preflight.json
 The report records package versions, CUDA and GPU details, and available disk
 space. It records only the presence of a few Kaggle runtime markers; it never
 reads or prints environment variable values, API tokens, or Kaggle secrets.
+It also records whether Bubblewrap is installed and whether a bounded
+user/PID/network-namespace probe succeeds. Do not start repository-task agent
+or verifier commands unless `bubblewrap.namespace_probe_passed` is true.
+
+Use `src/evaluation/bubblewrap_task_runner.py` for repository-task processes.
+`run_agent` exposes only the writable task workspace; `run_verifier` mounts the
+separate scoring harness read-only at `/harness`. Record `runner.manifest()`
+with run metadata. The older `run_verifier` function is a bounded host
+subprocess wrapper and is suitable only for trusted commands, not untrusted
+agent or benchmark task code. Namespace support and the full reward-hacking
+audit must be confirmed on the target Kaggle image before evaluation.
 
 Keep experiment outputs under `/kaggle/working` so they can be downloaded or
 saved from the notebook after a session. Treat `/kaggle/temp` and other scratch

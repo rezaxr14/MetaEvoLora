@@ -60,7 +60,7 @@ main.tex`; run it from `paper/` so the relative figure paths resolve.
 4. Use executable tests and verifiers as the primary success signal.
 5. Integrate `src/evaluation/verifier.py` and `src/agent/trace.py`.
 6. Add cleanup and reward-hacking checks before large runs.
-7. Add and audit a fail-closed task-process sandbox. The current verifier is a bounded subprocess wrapper, not a filesystem/network sandbox; the Bubblewrap runner only isolates teacher-authored operator programs.
+7. Use and audit `src/evaluation/bubblewrap_task_runner.py` for task processes. It fails closed and separates the writable task tree from the optional read-only verifier harness. Require `bubblewrap.namespace_probe_passed` from `src.kaggle_preflight` before benchmark commands and complete the reward-hacking audit; the current `run_verifier` remains a bounded host subprocess wrapper, not a filesystem/network sandbox.
 
 ## 6. Run controlled baselines
 

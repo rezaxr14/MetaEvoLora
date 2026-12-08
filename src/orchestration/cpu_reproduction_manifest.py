@@ -22,6 +22,8 @@ ARTIFACTS = (
     "src/orchestration/basis_invariance.py",
     "src/orchestration/basis_condition_sweep.py",
     "src/orchestration/cpu_reproduction_manifest.py",
+    "src/evaluation/bubblewrap_task_runner.py",
+    "src/evaluation/__init__.py",
     "paper/generate_tables.py",
     "paper/generate_figures.py",
     "paper/generate_todo_register.py",
@@ -48,6 +50,7 @@ ARTIFACTS = (
     "research/related_work_matrix.csv",
     "paper/main.pdf",
     "paper/todo_register.csv",
+    "kaggle/README.md",
 )
 
 
