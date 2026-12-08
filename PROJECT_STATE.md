@@ -36,6 +36,7 @@ Updated 2026-12-08.
 - Hardened Pareto and crowding selection to validate objective definitions and finite fitness values, and to reject fractional population sizes.
 - Structured rollout traces now protect reserved event fields, reject non-finite JSON values, and write records atomically.
 - Verifier subprocess handling now streams only bounded stdout/stderr tails and kills the entire process group on POSIX timeouts.
+- Rechecked DARWIN v1 vs. its substantially rewritten v2 implementation and OPAL's active repository; separated the v1 paper from v2 software, added pinned repository citations, and narrowed the novelty statement around these close precedents.
 
 ## In progress
 
@@ -51,5 +52,5 @@ Updated 2026-12-08.
 - No GPU or model weights are present in this CPU workspace, so no claim about training quality or coding-task performance is made here.
 - The current operator implementation is a research baseline. It does not claim faithful reproduction of PopuLoRA, EvoPref, or any other paper until their full methods and code are checked.
 - Teacher API identifiers and endpoints are intentionally unresolved until the execution environment exposes them.
-- External literature endpoints were unreachable from this workspace during the latest bibliography metadata check; provisional author/venue entries remain flagged for verification.
+- Direct arXiv/ACL/Crossref requests remain blocked, so some bibliography metadata is still flagged. DARWIN v2 and OPAL software repositories were independently inspected through GitHub at pinned commits; this does not replace verification of full paper metadata or experiments.
 
