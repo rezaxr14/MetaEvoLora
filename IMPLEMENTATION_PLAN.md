@@ -72,7 +72,7 @@ the exact checkpoint config is inspected.
 2. Create isolated worktrees or containers per task.
 3. Record every prompt, tool call, output, error, duration, token count, and patch.
 4. Use executable tests and verifiers as the primary success signal.
-5. Integrate `src/evaluation/verifier.py` and `src/agent/trace.py`; the command-level `src/evaluation.evaluate_task` session now connects the Bubblewrap agent/verifier commands to atomic rollout traces and `ExperimentBudget` counters.
+5. Integrate `src/evaluation/verifier.py` and `src/agent/trace.py`; the command-level `src.evaluation.evaluate_task` session connects Bubblewrap agent/verifier commands to atomic rollout traces and `ExperimentBudget` counters. `src/orchestration/run_ledger.py` now serializes task attempts, persists measured external charges, and reconciles per-task trace deltas after restart. The initial integration is serial; parallel scheduling and target-runtime exercise remain future work.
 6. Add cleanup and reward-hacking checks before large runs.
 7. Use and audit `src/evaluation/bubblewrap_task_runner.py` for task processes. It fails closed and separates the writable task tree from the optional read-only verifier harness. `evaluate_task` charges one environment rollout per attempted agent command and one evaluation episode only when a verifier command starts; it does not infer token, teacher, optimizer, or GPU costs. Require `bubblewrap.namespace_probe_passed` from `src.kaggle_preflight` before benchmark commands and complete the reward-hacking audit; the current `run_verifier` remains a bounded host subprocess wrapper, not a filesystem/network sandbox.
 

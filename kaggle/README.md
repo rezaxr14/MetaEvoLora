@@ -72,8 +72,50 @@ must be populated by the eventual model/tool integration from measured data.
 After a controller restart, `src.evaluation.load_budget_from_trace(path)` can
 recover the latest cumulative budget snapshot from that task's trace. It
 rejects missing, malformed, or decreasing snapshots rather than resetting
-counters silently. The controller must still reconcile each task trace with
-its run-level state before scheduling another attempt.
+counters silently.
+
+For serial multi-task runs, use `RunBudgetLedger` to persist measured
+run-level costs and reconcile each task trace before starting the next task:
+use one controller process per ledger.
+
+```python
+from pathlib import Path
+from src.orchestration.run_ledger import RunBudgetLedger
+
+ledger_path = Path("/kaggle/working/run/ledger.json")
+ledger = RunBudgetLedger.create(
+    ledger_path,
+    run_id="pilot-seed0",
+    limits={"environment_rollouts": 20, "evaluation_episodes": 20},
+)
+task_budget = ledger.begin_task("task-001", Path("/kaggle/working/run/task-001.json"))
+try:
+    # Call evaluate_task with the configured task arguments, plus:
+    # budget=task_budget, budget_limits=ledger.limits
+    ...
+finally:
+    ledger.reconcile_pending()
+```
+
+After restart, load the same ledger and reconcile any pending task before
+starting more work:
+
+```python
+ledger = RunBudgetLedger.load(ledger_path)
+ledger.reconcile_pending()
+ledger.verify_trace_receipts()
+```
+
+Before analysis, `verify_trace_receipts()` checks the recorded trace hashes. If
+the task trace exists, its checked counter delta is committed
+once; if no trace exists, the pending task is cleared because `evaluate_task`
+writes its initial charged checkpoint before launching a command. The ledger
+allows only one pending task, so this interface deliberately serializes task
+attempts. Use `charge_external(reason=..., ...)` for measured training or
+teacher costs between tasks; never estimate counters this command path cannot
+observe. Preserve the ledger and every referenced trace together. The ledger
+supports one controlling process and makes no concurrency guarantee for
+multiple controllers writing the same run.
 
 ## Dataset split materialization
 

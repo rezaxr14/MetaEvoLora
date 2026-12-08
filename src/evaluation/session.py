@@ -131,12 +131,14 @@ def evaluate_task(
 
     trace = RolloutTrace(task_id=task_id, model_revision=model_revision)
     runner_manifest = json.loads(json.dumps(runner.manifest(), allow_nan=False))
+    budget_before = budget.to_dict()
     budget.add(environment_rollouts=1)
     # Persist the charged attempt with the first checkpoint so an interrupted
     # command still leaves enough information to reconcile the run budget.
     trace.record(
         "task_session_started",
         sandbox=runner_manifest,
+        budget_before=budget_before,
         budget=budget.to_dict(),
     )
     trace.write_json(trace_path)

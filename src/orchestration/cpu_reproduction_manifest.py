@@ -22,6 +22,7 @@ ARTIFACTS = (
     "src/orchestration/basis_invariance.py",
     "src/orchestration/basis_condition_sweep.py",
     "src/orchestration/cpu_reproduction_manifest.py",
+    "src/orchestration/run_ledger.py",
     "src/evaluation/bubblewrap_task_runner.py",
     "src/evaluation/session.py",
     "src/evaluation/__init__.py",
