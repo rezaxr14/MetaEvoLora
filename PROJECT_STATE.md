@@ -75,6 +75,7 @@ Updated 2026-12-08.
 ## Blockers and assumptions
 
 - No GPU or model weights are present in this CPU workspace, so no claim about training quality or coding-task performance is made here.
+- The current executable verifier provides patch checks and bounded subprocess output/time handling, but it is not a filesystem/network sandbox. `BubblewrapOperatorRunner` is scoped to teacher-authored tensor operators; a separate isolated repository-task runner and harness audit are still required before untrusted agent-task execution.
 - The current operator implementation is a research baseline. It does not claim faithful reproduction of PopuLoRA, EvoPref, or any other paper until their full methods and code are checked.
 - Teacher API identifiers and endpoints are intentionally unresolved until the execution environment exposes them.
 - Direct arXiv/ACL/Crossref requests remain blocked, so some bibliography metadata is still flagged. DARWIN v2 and OPAL software repositories were independently inspected through GitHub at pinned commits; this does not replace verification of full paper metadata or experiments.
