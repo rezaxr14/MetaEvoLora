@@ -16,6 +16,7 @@ FIELDS = (
     "text_model_type",
     "transformers_version",
     "checkpoint_config_exact",
+    "projection_family",
     "projection_name",
     "module_count",
     "in_features",
@@ -43,7 +44,9 @@ def summarize(input_path: Path) -> list[dict[str, object]]:
     if not isinstance(exact, bool):
         raise ValueError("checkpoint_config_exact must be a boolean")
 
-    groups: Counter[tuple[str, int, int]] = Counter()
+    groups: Counter[tuple[str, str, int, int]] = Counter()
+    family_modules: Counter[str] = Counter()
+    family_costs: Counter[str] = Counter()
     seen_names: set[str] = set()
     for index, module in enumerate(modules):
         if not isinstance(module, dict):
@@ -61,13 +64,21 @@ def summarize(input_path: Path) -> list[dict[str, object]]:
             for value in (in_features, out_features)
         ):
             raise ValueError(f"text module {name} has invalid feature dimensions")
+        if ".linear_attn." in name:
+            family = "linear_attention"
+        elif ".self_attn." in name:
+            family = "full_attention"
+        elif ".mlp." in name:
+            family = "mlp"
+        else:
+            family = "other_text_linear"
         projection_name = name.rsplit(".", 1)[-1]
-        groups[(projection_name, in_features, out_features)] += 1
+        groups[(family, projection_name, in_features, out_features)] += 1
 
     rows: list[dict[str, object]] = []
     total_modules = 0
     total_per_rank = 0
-    for (projection_name, in_features, out_features), count in sorted(groups.items()):
+    for (family, projection_name, in_features, out_features), count in sorted(groups.items()):
         per_module = in_features + out_features
         per_rank = count * per_module
         rows.append({
@@ -75,6 +86,7 @@ def summarize(input_path: Path) -> list[dict[str, object]]:
             "text_model_type": inventory["text_model_type"],
             "transformers_version": inventory["transformers_version"],
             "checkpoint_config_exact": exact,
+            "projection_family": family,
             "projection_name": projection_name,
             "module_count": count,
             "in_features": in_features,
@@ -84,11 +96,28 @@ def summarize(input_path: Path) -> list[dict[str, object]]:
         })
         total_modules += count
         total_per_rank += per_rank
+        family_modules[family] += count
+        family_costs[family] += per_rank
+    for family in sorted(family_modules):
+        rows.append({
+            "model_type": inventory["model_type"],
+            "text_model_type": inventory["text_model_type"],
+            "transformers_version": inventory["transformers_version"],
+            "checkpoint_config_exact": exact,
+            "projection_family": family,
+            "projection_name": "TOTAL_FAMILY",
+            "module_count": family_modules[family],
+            "in_features": "",
+            "out_features": "",
+            "parameters_per_rank_per_module": "",
+            "parameters_per_rank_total": family_costs[family],
+        })
     rows.append({
         "model_type": inventory["model_type"],
         "text_model_type": inventory["text_model_type"],
         "transformers_version": inventory["transformers_version"],
         "checkpoint_config_exact": exact,
+        "projection_family": "all_text",
         "projection_name": "TOTAL_TEXT_LINEAR_POOL",
         "module_count": total_modules,
         "in_features": "",
