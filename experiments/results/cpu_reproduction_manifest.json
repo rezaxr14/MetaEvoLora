@@ -10,7 +10,7 @@
     "python -m src.models.summarize_qwen_inventory",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T20:40:53.521942+00:00",
+  "created_at_utc": "2026-12-08T20:46:02.421328+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -84,13 +84,17 @@
       "sha256": "0ac8f00aa011998b64e1d2b1e43be939baca2e4579374ca8615238a7883bf725",
       "size_bytes": 96633
     },
+    "paper/figures/qwen_default_lora_costs.png": {
+      "sha256": "0efecd65fa1f38734a8a584d5c90d244fc3622cb1f6b3885aadff605c0c34593",
+      "size_bytes": 86631
+    },
     "paper/figures/teacher_evolution_workflow.png": {
       "sha256": "bd3bf3db6432ffe092f433c8b048df68d9860dbfccaec509e89238a43d59f215",
       "size_bytes": 157829
     },
     "paper/generate_figures.py": {
-      "sha256": "770e24da02640cfe9ab44bdf69b9c257fad6b1893f7496a84ac5bb6f0c6330cb",
-      "size_bytes": 19325
+      "sha256": "90254a54252e52b1002f1c1e64bfce64a3a636a12fe8f9f3cb273fa1170edf27",
+      "size_bytes": 23251
     },
     "paper/generate_tables.py": {
       "sha256": "92325761a0bff9b6e11997a2471647d75d6469936dc410c2c70e6520dffbf0a8",
@@ -101,8 +105,8 @@
       "size_bytes": 2836
     },
     "paper/main.pdf": {
-      "sha256": "3c268685f5f72de8829c885e373a66bde9cab3a3663a3f1cd366b56299b3291f",
-      "size_bytes": 1088443
+      "sha256": "f2e734ead1acd67fa3e99715cc0a73e5e061b660b7aec3cdd520f3dad2748899",
+      "size_bytes": 1156183
     },
     "paper/main.tex": {
       "sha256": "30c275e4d8aac1cfb3628a3e78f66f7ff4880f5e1de1bb4ec01959a53b4816d2",
@@ -121,8 +125,8 @@
       "size_bytes": 7596
     },
     "paper/sections/figure_gallery.tex": {
-      "sha256": "7ab7121bf72634fc2f10d37bbe032f4216e68d7458e8cdfbfd762cb4aafc0169",
-      "size_bytes": 2262
+      "sha256": "568077bf91d90dee1d4be6ad864d8da07282123d6bfe8d9bd64c8470a9b547eb",
+      "size_bytes": 2726
     },
     "paper/sections/results.tex": {
       "sha256": "4b81e87ce7b3a626470d717c2efc9952652176b1bde6fcdf8a83530e35aa45d7",
@@ -201,8 +205,8 @@
       "size_bytes": 3029
     },
     "src/orchestration/cpu_reproduction_manifest.py": {
-      "sha256": "ecb7a02e03b7cb88e48a5cd4cdd29fdfaf29395ea17232223881c37235f5d67a",
-      "size_bytes": 6572
+      "sha256": "39eac7bb65c3237088c2851663ed9fe94d9aa37902cc862eef23a09bfa302863",
+      "size_bytes": 6621
     },
     "src/orchestration/operator_benchmark.py": {
       "sha256": "e544298d09df95298566743f25bee70d7602d28d177bc7a33c17f16f1c285895",
@@ -222,6 +226,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "ce137e8009088cdccfe564b97d767a295558414d",
+  "source_commit": "6f6c8908b5b9f722aef6e7846450de8d64e29655",
   "working_tree_clean_before_manifest": true
 }
