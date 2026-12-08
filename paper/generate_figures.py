@@ -352,10 +352,61 @@ def operator_plot() -> None:
     save_figure(fig, OUT / "operator_improvement.png")
 
 
+def mutation_plot() -> None:
+    path = ROOT / "experiments/results/operator_benchmark.csv"
+    rows = read_csv(path, {"seed", "family", "operator", "improvement"})
+    values_by_operator: dict[str, list[float]] = {}
+    seed_sets: dict[str, set[int]] = {}
+    seen = set()
+    for line_number, row in enumerate(rows, start=2):
+        seed = _seed_value(path, row, line_number)
+        if row["family"] not in {"mutation", "crossover"} or not row["operator"]:
+            raise ValueError(f"{path}:{line_number}: invalid operator family or name")
+        pair = (seed, row["operator"])
+        if pair in seen:
+            raise ValueError(f"{path}:{line_number}: duplicate seed/operator pair {pair!r}")
+        seen.add(pair)
+        if row["family"] == "mutation":
+            operator = row["operator"]
+            values_by_operator.setdefault(operator, []).append(
+                _finite_value(path, row, "improvement", line_number)
+            )
+            seed_sets.setdefault(operator, set()).add(seed)
+    if not values_by_operator:
+        raise ValueError(f"{path}: no mutation operators found")
+    expected_seeds = next(iter(seed_sets.values()))
+    if any(seeds != expected_seeds for seeds in seed_sets.values()):
+        raise ValueError(f"{path}: mutation operators do not share the same non-empty seed set")
+
+    operators = list(values_by_operator)
+    estimates = []
+    for index, operator in enumerate(operators):
+        sample = np.asarray(values_by_operator[operator], dtype=float)
+        rng = np.random.default_rng(3026 + index)
+        boots = rng.choice(sample, size=(5000, len(sample)), replace=True).mean(axis=1)
+        estimates.append((operator, float(sample.mean()), float(np.quantile(boots, .025)), float(np.quantile(boots, .975))))
+    estimates.sort(key=lambda item: item[1])
+    fig, ax = plt.subplots(figsize=(8.5, 5.3))
+    for y, (operator, mean, low, high) in enumerate(estimates):
+        color = "#b91c1c" if mean < 0 else "#0f766e"
+        ax.errorbar(mean, y, xerr=[[mean - low], [high - mean]], fmt="o", color=color,
+                    ecolor=color, capsize=3, markersize=5)
+    ax.axvline(0, color="#475569", linewidth=.9)
+    ax.set_yticks(np.arange(len(estimates)), [item[0] for item in estimates])
+    ax.set_xlabel("Synthetic target-distance improvement")
+    ax.set_title("Fixed mutation operators: 100-seed CPU diagnostic", loc="left", weight="bold")
+    ax.grid(axis="x", color="#e2e8f0")
+    ax.text(.01, -.18, "Points and percentile bootstrap 95% intervals; unadjusted descriptive estimates.",
+            transform=ax.transAxes, fontsize=8, color="#475569")
+    fig.tight_layout()
+    save_figure(fig, OUT / "mutation_improvement.png")
+
+
 if __name__ == "__main__":
     workflow()
     experiment_matrix()
     basis_plot()
     basis_condition_plot()
     operator_plot()
+    mutation_plot()
     print(f"Wrote review figures to {OUT}")
