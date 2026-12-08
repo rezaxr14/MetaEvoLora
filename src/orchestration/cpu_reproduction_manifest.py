@@ -24,6 +24,7 @@ ARTIFACTS = (
     "src/orchestration/cpu_reproduction_manifest.py",
     "src/orchestration/run_ledger.py",
     "src/evaluation/bubblewrap_task_runner.py",
+    "src/evaluation/verifier.py",
     "src/evaluation/session.py",
     "src/evaluation/__init__.py",
     "src/genetic/torch_adapter.py",

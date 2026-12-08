@@ -5,12 +5,17 @@ from __future__ import annotations
 import os
 import math
 import signal
+import stat
 import subprocess
 import threading
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Sequence
+
+
+MAX_VALIDATED_PYTHON_FILE_BYTES = 4 * 1024 * 1024
+MAX_VALIDATED_PYTHON_TOTAL_BYTES = 16 * 1024 * 1024
 
 
 @dataclass
@@ -43,7 +48,16 @@ def _drain_tail(stream, state: dict, limit: int = 20000) -> None:
 def validate_patch(worktree: Path) -> tuple[bool, str]:
     """Check whitespace errors and Python syntax without judging correctness."""
     try:
-        diff = subprocess.run(["git", "diff", "--check"], cwd=worktree, text=True, capture_output=True, timeout=10)
+        root = Path(worktree).resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        return False, f"task workspace is unavailable: {exc}"
+    if not root.is_dir():
+        return False, "task workspace path must name a directory"
+    try:
+        diff = subprocess.run(
+            ["git", "-c", "core.fsmonitor=false", "diff", "--check", "--no-ext-diff"],
+            cwd=root, text=True, capture_output=True, timeout=10,
+        )
         if diff.returncode != 0 and "not a git repository" not in (diff.stderr or "").lower():
             return False, diff.stderr or diff.stdout
     except (FileNotFoundError, subprocess.TimeoutExpired):
@@ -51,16 +65,16 @@ def validate_patch(worktree: Path) -> tuple[bool, str]:
     sources = None
     try:
         changed = subprocess.run(
-            ["git", "diff", "HEAD", "--name-only", "--diff-filter=ACMR", "--", "*.py"],
-            cwd=worktree,
+            ["git", "-c", "core.fsmonitor=false", "diff", "HEAD", "--name-only", "--diff-filter=ACMR", "--", "*.py"],
+            cwd=root,
             text=True,
             capture_output=True,
             timeout=10,
             check=True,
         )
         untracked = subprocess.run(
-            ["git", "ls-files", "--others", "--exclude-standard", "--", "*.py"],
-            cwd=worktree,
+            ["git", "-c", "core.fsmonitor=false", "ls-files", "--others", "--exclude-standard", "--", "*.py"],
+            cwd=root,
             text=True,
             capture_output=True,
             timeout=10,
@@ -70,11 +84,33 @@ def validate_patch(worktree: Path) -> tuple[bool, str]:
         sources = [worktree / name for name in sorted(names)]
     except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         # Non-Git fixtures have no changed-file list, so retain the full-tree check.
-        sources = worktree.rglob("*.py")
+        sources = root.rglob("*.py")
+    total_bytes = 0
     for source in sources:
         try:
-            compile(source.read_text(), str(source), "exec")
-        except (OSError, SyntaxError) as exc:
+            resolved = source.resolve(strict=True)
+            if resolved == root or root not in resolved.parents:
+                return False, f"Python source resolves outside task workspace: {source}"
+            info = source.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                return False, f"Python source must be a singly-linked regular file: {source}"
+            if info.st_size > MAX_VALIDATED_PYTHON_FILE_BYTES:
+                return False, f"Python source exceeds the {MAX_VALIDATED_PYTHON_FILE_BYTES}-byte validation limit: {source}"
+            total_bytes += info.st_size
+            if total_bytes > MAX_VALIDATED_PYTHON_TOTAL_BYTES:
+                return False, f"Python sources exceed the {MAX_VALIDATED_PYTHON_TOTAL_BYTES}-byte total validation limit"
+            descriptor = os.open(source, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            with os.fdopen(descriptor, "rb") as stream:
+                opened_info = os.fstat(stream.fileno())
+                if not stat.S_ISREG(opened_info.st_mode) or opened_info.st_nlink != 1:
+                    return False, f"Python source changed to a non-regular or linked file while opening: {source}"
+                if opened_info.st_size > MAX_VALIDATED_PYTHON_FILE_BYTES:
+                    return False, f"Python source grew beyond the validation limit while opening: {source}"
+                data = stream.read(MAX_VALIDATED_PYTHON_FILE_BYTES + 1)
+            if len(data) > MAX_VALIDATED_PYTHON_FILE_BYTES:
+                return False, f"Python source grew beyond the validation limit while being read: {source}"
+            compile(data, str(source), "exec")
+        except (OSError, RuntimeError, SyntaxError, ValueError) as exc:
             return False, str(exc)
     return True, ""
 
