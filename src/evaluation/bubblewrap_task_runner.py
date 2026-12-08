@@ -61,6 +61,10 @@ class BubblewrapTaskRunner:
     ``run_agent`` does not mount a verifier harness. ``run_verifier`` mounts
     the supplied harness read-only at ``/harness`` and the task workspace
     read-write at ``/task``. Use distinct directories for these arguments.
+    Read-only mounting prevents changes to harness files; it does not hide
+    them from candidate code that runs in the verifier process. The verifier
+    is therefore unsuitable for secret tests unless the harness is designed
+    to tolerate that disclosure or a stronger execution split is provided.
     This class never falls back to host execution when Bubblewrap is absent or
     its required namespaces cannot be created.
     """

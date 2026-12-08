@@ -40,6 +40,7 @@ ARTIFACTS = (
     "paper/sections/results.tex",
     "paper/sections/experimental_design.tex",
     "paper/sections/appendix_protocol.tex",
+    "paper/sections/limitations.tex",
     "paper/sections/figure_gallery.tex",
     "experiments/results/operator_benchmark.csv",
     "experiments/results/basis_invariance.csv",

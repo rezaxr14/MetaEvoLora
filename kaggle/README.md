@@ -62,6 +62,11 @@ with run metadata. The older `run_verifier` function is a bounded host
 subprocess wrapper and is suitable only for trusted commands, not untrusted
 agent or benchmark task code. Namespace support and the full reward-hacking
 audit must be confirmed on the target Kaggle image before evaluation.
+The read-only mount prevents candidate code from modifying harness files, but
+does not prevent code executed by the verifier from reading those files. Do
+not treat it as protection for secret tests. Use only public or disclosure-safe
+verifier inputs until the harness can isolate scoring logic from candidate
+code, and record this limitation in the evaluation plan.
 
 For a single command-level attempt, `src.evaluation.evaluate_task` connects
 the runner to an atomic `RolloutTrace` and `ExperimentBudget`. It counts an
