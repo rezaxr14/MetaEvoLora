@@ -8,7 +8,7 @@
     "cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex (run BibTeX and LaTeX again to resolve references)",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T20:03:34.687355+00:00",
+  "created_at_utc": "2026-12-08T20:07:03.433759+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -87,8 +87,8 @@
       "size_bytes": 2836
     },
     "paper/main.pdf": {
-      "sha256": "a9a96db2f2ab41654b7d3d1ff09a80b61902ceaf625526705816054949d18d33",
-      "size_bytes": 1087819
+      "sha256": "1554e8d3a509f347b81b16adfd8270c7c5f63c545efb6f094be1b8e6d20e88fb",
+      "size_bytes": 1088346
     },
     "paper/main.tex": {
       "sha256": "30c275e4d8aac1cfb3628a3e78f66f7ff4880f5e1de1bb4ec01959a53b4816d2",
@@ -101,6 +101,10 @@
     "paper/sections/appendix_protocol.tex": {
       "sha256": "00c6279fe69d27fe84354820ab9f52b34dde0fcdee96930b925e78cac44fddab",
       "size_bytes": 18176
+    },
+    "paper/sections/experimental_design.tex": {
+      "sha256": "90bf16d8e1d5eed53dc4fe1e128e8dc128eb2856ee1adad8fbcffacbd61b380a",
+      "size_bytes": 7439
     },
     "paper/sections/figure_gallery.tex": {
       "sha256": "7ab7121bf72634fc2f10d37bbe032f4216e68d7458e8cdfbfd762cb4aafc0169",
@@ -147,8 +151,8 @@
       "size_bytes": 3029
     },
     "src/orchestration/cpu_reproduction_manifest.py": {
-      "sha256": "961a650561d147747da45a21b199ee8b1111ea44114061d31f3a6d54016485fb",
-      "size_bytes": 5811
+      "sha256": "3683ba11120ac3383bd95644fc38ca3c8d84e6dc198ff31da9c275a511834150",
+      "size_bytes": 5857
     },
     "src/orchestration/operator_benchmark.py": {
       "sha256": "e544298d09df95298566743f25bee70d7602d28d177bc7a33c17f16f1c285895",
@@ -168,6 +172,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "c2127f69ca7d15011d7fcf9bdbdbe0239009bf4b",
+  "source_commit": "0e7d344105edf0657379ebf0e634549d775ba811",
   "working_tree_clean_before_manifest": true
 }
