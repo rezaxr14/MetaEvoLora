@@ -54,12 +54,19 @@ def validate_patch(worktree: Path) -> tuple[bool, str]:
     if not root.is_dir():
         return False, "task workspace path must name a directory"
     try:
-        diff = subprocess.run(
-            ["git", "-c", "core.fsmonitor=false", "diff", "--check", "--no-ext-diff"],
-            cwd=root, text=True, capture_output=True, timeout=10,
+        git_repo = subprocess.run(
+            ["git", "-c", "core.fsmonitor=false", "rev-parse", "--is-inside-work-tree"],
+            cwd=root, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, timeout=10,
         )
-        if diff.returncode != 0 and "not a git repository" not in (diff.stderr or "").lower():
-            return False, diff.stderr or diff.stdout
+        if git_repo.returncode == 0:
+            diff = subprocess.run(
+                ["git", "-c", "core.fsmonitor=false", "diff", "--check", "--no-ext-diff"],
+                cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=10,
+            )
+            if diff.returncode != 0:
+                return False, "git diff --check failed (whitespace error or repository validation error)"
     except (FileNotFoundError, subprocess.TimeoutExpired):
         pass
     sources = None
