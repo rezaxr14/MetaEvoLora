@@ -1,6 +1,7 @@
 {
   "model_id": null,
   "config_source": "installed_transformers_default",
+  "model_revision": null,
   "checkpoint_config_exact": false,
   "transformers_version": "5.27.0",
   "accelerate_version": "1.16.0",

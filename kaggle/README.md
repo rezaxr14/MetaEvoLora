@@ -30,6 +30,29 @@ It also records whether Bubblewrap is installed and whether a bounded
 user/PID/network-namespace probe succeeds. Do not start repository-task agent
 or verifier commands unless `bubblewrap.namespace_probe_passed` is true.
 
+## Pinned Qwen3.5 architecture inventory
+
+After capturing the runtime and identifying the immutable Hugging Face model
+revision, inspect the config and module shapes without loading checkpoint
+weights. `QWEN35_MODEL_REVISION` must be the full 40-character commit SHA shown
+for the model repository; mutable names such as `main` are rejected.
+
+```bash
+PYTHONPATH=/kaggle/input/metaevolora python -m src.models.inspect_qwen \
+  Qwen/Qwen3.5-2B \
+  --revision "$QWEN35_MODEL_REVISION" \
+  --output /kaggle/working/experiments/results/qwen_architecture_manifest.json
+PYTHONPATH=/kaggle/input/metaevolora python -m src.models.summarize_qwen_inventory \
+  /kaggle/working/experiments/results/qwen_architecture_manifest.json \
+  --output /kaggle/working/research/qwen_architecture_parameter_cost.csv
+```
+
+The inspector uses the installed Transformers Qwen3.5 model class, puts model
+construction on meta tensors, and sets `trust_remote_code=False`. The manifest
+records the model ID, pinned revision, and library/runtime versions. Keep the
+manifest and its hash beside the run artifacts; it does not include model
+weights.
+
 Use `src/evaluation/bubblewrap_task_runner.py` for repository-task processes.
 `run_agent` exposes only the writable task workspace; `run_verifier` mounts the
 separate scoring harness read-only at `/harness`. Record `runner.manifest()`

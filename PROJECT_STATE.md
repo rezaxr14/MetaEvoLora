@@ -4,7 +4,8 @@ Updated 2026-12-08.
 
 ## Completed
 
-- Inspected the requested Qwen3.5-2B architecture from the official model card.
+- Inspected the installed Transformers 5.27.0 default Qwen3.5 configuration on meta tensors. This is not the Qwen3.5-2B checkpoint architecture; its exact model-card/config inventory remains pending. The official repository release announcement is recorded in `research/qwen_checkpoint_audit.md`.
+- Added a checkpoint inspector that requires a full immutable repository commit, uses Transformers' native Qwen3.5 config/model classes with remote code disabled, builds on meta tensors, and writes atomically. It has not yet been run against the pinned checkpoint because its model config remains unavailable.
 - Started the literature and novelty audit.
 - Created a dependency-light LoRA evolution engine that runs on CPU.
 - Added synthetic smoke tests for factor-space, effective-weight-space, SVD, mutation, crossover, validation, and archive metadata.
