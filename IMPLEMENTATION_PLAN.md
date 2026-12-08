@@ -42,6 +42,12 @@ main.tex`; run it from `paper/` so the relative figure paths resolve.
 5. Exclude the vision encoder from the first text-only experiment.
 6. Preserve a compatibility patch if PEFT does not handle custom projections.
 
+`src/genetic/torch_adapter.py` now provides an optional native wrapper between
+the NumPy evolutionary factors and materialized PyTorch linear-like modules.
+Validate it against the pinned Qwen projection classes and PEFT checkpoint
+format before using it for model-backed experiments; it does not replace that
+compatibility work.
+
 ## 4. Audit and materialize data
 
 1. Materialize only the 491-row OpenHands SFT pilot first.

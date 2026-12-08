@@ -35,6 +35,17 @@ python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install transformers peft accelerate huggingface_hub
 ```
 
+`src/genetic/torch_adapter.py` is an optional bridge from the NumPy
+evolutionary `Adapter` representation to materialized PyTorch projection
+modules. It injects trainable factors, freezes base-layer parameters by
+default, applies LoRA's `alpha / rank` scaling and dropout, and exports factors
+back to the NumPy format. The bridge does not import from the core genetic
+package, so users without Torch can continue using the CPU evolutionary code.
+Target model compatibility, checkpoint interoperability, and full Qwen
+injection still require validation against the selected model revision; the
+bridge is implementation scaffolding and has not yet been exercised on a
+Qwen3.5 checkpoint.
+
 
 The fixed operator catalog is in `operators/fixed/catalog.py`. Budget accounting is in `src/orchestration/budget.py` and tracks candidate adapters, rollouts, tokens, updates, GPU time, teacher calls, and evaluation episodes.
 

@@ -25,6 +25,7 @@ ARTIFACTS = (
     "src/evaluation/bubblewrap_task_runner.py",
     "src/evaluation/session.py",
     "src/evaluation/__init__.py",
+    "src/genetic/torch_adapter.py",
     "paper/generate_tables.py",
     "paper/generate_figures.py",
     "paper/generate_todo_register.py",
