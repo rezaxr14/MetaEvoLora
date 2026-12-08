@@ -72,9 +72,32 @@ class TeacherController:
         try:
             if self.operator_runner is None:
                 raise RuntimeError("operator execution disabled: configure an isolated operator runner")
-            output = self.operator_runner(proposal.operator_source, factors)
+            runner_input = {
+                name: (np.array(a, copy=True), np.array(b, copy=True))
+                for name, (a, b) in factors.items()
+            }
+            output = self.operator_runner(proposal.operator_source, runner_input)
+            self._validate_runner_output(output, factors)
             result.update({"valid": True, "modules": sorted(output), "shapes": {name: [list(a.shape), list(b.shape)] for name, (a, b) in output.items()}})
         except Exception as exc:
             result["error"] = str(exc)
         self.memory.append({"proposal": asdict(proposal), "validation": result})
         return result
+
+    @staticmethod
+    def _validate_runner_output(
+        output: object,
+        expected: Mapping[str, tuple[np.ndarray, np.ndarray]],
+    ) -> None:
+        if not isinstance(output, Mapping) or set(output) != set(expected):
+            raise ValueError("operator must return the same module keys")
+        for name, factors in output.items():
+            if not isinstance(factors, (tuple, list)) or len(factors) != 2:
+                raise ValueError(f"invalid factor pair for {name}")
+            for actual, reference in zip(factors, expected[name]):
+                if not isinstance(actual, np.ndarray) or not np.issubdtype(actual.dtype, np.floating):
+                    raise ValueError(f"invalid factor dtype for {name}")
+                if actual.shape != reference.shape:
+                    raise ValueError(f"invalid factor shape for {name}")
+                if not np.isfinite(actual).all():
+                    raise ValueError(f"non-finite factor value for {name}")

@@ -43,3 +43,4 @@
 - Direct metadata requests to arXiv, ACL Anthology, and Crossref were blocked by the workspace network tunnel (HTTP 403); the paper keeps explicit bibliography-verification placeholders rather than filling unknown author metadata.
 - Added early validation for adapter specs and operator hyperparameters so malformed ranks, scales, dropout, dtypes, and NaN values fail with clear errors.
 - Tightened experiment-budget validation: discrete event/token counters must be integers, GPU hours may be fractional, and invalid constructor state is rejected before accounting begins.
+- Added controller-level validation after teacher-operator execution, so even an injected runner must return finite floating-point factors with the original module keys and shapes.
