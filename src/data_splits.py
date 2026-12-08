@@ -194,8 +194,12 @@ def materialize_splits(
                 "row_assignments.jsonl",
             )
         }
+        splittable_row_count = sum(counts[name] for name in SPLITS)
+        actual_proportions = {
+            name: counts[name] / splittable_row_count for name in SPLITS
+        }
         manifest = {
-            "schema_version": 3,
+            "schema_version": 4,
             "policy": "repository_disjoint_then_exact_task_commit_patch_disjoint",
             "input": {"name": source.name, "sha256": input_digest},
             "heldout_input": (
@@ -204,8 +208,14 @@ def materialize_splits(
             "heldout_exact_overlap_audit": heldout_audit,
             "seed": int(seed),
             "proportions": proportions,
+            "actual_proportions": actual_proportions,
+            "absolute_proportion_deviation": {
+                name: abs(actual_proportions[name] - proportions[name]) for name in SPLITS
+            },
             "row_count": row_count,
+            "splittable_row_count": splittable_row_count,
             "row_counts": counts,
+            "quarantine_proportion": counts["quarantine"] / row_count,
             "repository_count": len(repository_sizes),
             "repository_counts": {
                 name: sum(1 for split in assignments.values() if split == name)

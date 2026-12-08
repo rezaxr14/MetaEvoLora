@@ -28,6 +28,8 @@ ARTIFACTS = (
     "src/genetic/torch_adapter.py",
     "src/models/inspect_qwen.py",
     "src/models/summarize_qwen_inventory.py",
+    "src/data_audit.py",
+    "src/data_splits.py",
     "paper/generate_tables.py",
     "paper/generate_figures.py",
     "paper/generate_todo_register.py",
@@ -55,6 +57,7 @@ ARTIFACTS = (
     "paper/main.pdf",
     "paper/todo_register.csv",
     "kaggle/README.md",
+    "data/dataset_audit.csv",
     "experiments/results/qwen_architecture_manifest_default.json",
     "research/qwen_architecture_parameter_cost_default.csv",
 )
