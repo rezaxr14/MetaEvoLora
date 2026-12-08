@@ -8,7 +8,7 @@
     "cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex (run BibTeX and LaTeX again to resolve references)",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T19:54:47.114741+00:00",
+  "created_at_utc": "2026-12-08T20:01:25.991726+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -83,16 +83,16 @@
       "size_bytes": 19159
     },
     "paper/main.pdf": {
-      "sha256": "fcab00916afd6d77982a0257661de87e33b5e995c24332a84c4f650507acdde5",
-      "size_bytes": 1086655
+      "sha256": "a9a96db2f2ab41654b7d3d1ff09a80b61902ceaf625526705816054949d18d33",
+      "size_bytes": 1087819
     },
     "paper/main.tex": {
-      "sha256": "5d81da3c8dfa381ecd36ce4ace17c1d7733310486ebfd3a42525ab60586fe488",
-      "size_bytes": 4149
+      "sha256": "30c275e4d8aac1cfb3628a3e78f66f7ff4880f5e1de1bb4ec01959a53b4816d2",
+      "size_bytes": 4181
     },
     "paper/references.bib": {
-      "sha256": "602e91fdd0016f029b2255093f8200020534efab21179803c42f5d6e1457da1b",
-      "size_bytes": 6769
+      "sha256": "51e4e1ff5f35530c8829b53d3d7cd2c465ba7644ed8a0e395d42b92fb7e0e08e",
+      "size_bytes": 7199
     },
     "paper/sections/appendix_protocol.tex": {
       "sha256": "00c6279fe69d27fe84354820ab9f52b34dde0fcdee96930b925e78cac44fddab",
@@ -123,8 +123,12 @@
       "size_bytes": 2416
     },
     "research/novelty_audit.md": {
-      "sha256": "70c73b743bc10901733fe6bca438bced4fd6a2a206d6db4ae3f89af7354eab97",
-      "size_bytes": 2918
+      "sha256": "7b326a73a32a1db2e5fbd8575638fad4dfba9d6dbde03de9a9330ce38c9787f6",
+      "size_bytes": 3805
+    },
+    "research/related_work_matrix.csv": {
+      "sha256": "15fc081adf8293b71c4df88b32f599dd65b26f49e5ffec519f36729b45a234fc",
+      "size_bytes": 7461
     },
     "src/orchestration/basis_condition_sweep.py": {
       "sha256": "2fe4b9202286628ba5d91fbe5e7f95cc42c9ac429808a7ba77672d1ccd46217a",
@@ -135,8 +139,8 @@
       "size_bytes": 3029
     },
     "src/orchestration/cpu_reproduction_manifest.py": {
-      "sha256": "cc694e672eb74a8723fabb165a21957ecfbd48b51fc4a983ac28cbfa4e16d1a4",
-      "size_bytes": 5701
+      "sha256": "0d4a1ea33f39a9d91b2122ec2492aa346e19c71bc7498ea65f15dcd4f21ed9ca",
+      "size_bytes": 5741
     },
     "src/orchestration/operator_benchmark.py": {
       "sha256": "e544298d09df95298566743f25bee70d7602d28d177bc7a33c17f16f1c285895",
@@ -156,6 +160,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "f39cabafb53c1aad1a53b25be1920015ab7cf546",
+  "source_commit": "9e6b3a1cbfe73db7a9aeee6b1553fb2b35e2e007",
   "working_tree_clean_before_manifest": true
 }
