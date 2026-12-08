@@ -122,10 +122,43 @@ class BubblewrapOperatorRunner:
         if executable is None:
             raise RuntimeError("Bubblewrap is required; refusing in-process operator execution")
         self.executable = executable
+        try:
+            version_result = subprocess.run(
+                [self.executable, "--version"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                timeout=5,
+                check=True,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise RuntimeError("could not identify the Bubblewrap runtime") from exc
+        self.version = version_result.stdout.strip()[:200]
+        if not self.version:
+            raise RuntimeError("Bubblewrap returned an empty version string")
         self.timeout_seconds = float(timeout_seconds)
         self.cpu_seconds = int(cpu_seconds)
         self.memory_bytes = int(memory_bytes)
         self.max_file_bytes = int(max_file_bytes)
+
+    def manifest(self) -> dict[str, object]:
+        """Return JSON-safe executor identity and limits for experiment records."""
+        return {
+            "executor": "bubblewrap",
+            "version": self.version,
+            "executable": self.executable,
+            "limits": {
+                "wall_seconds": self.timeout_seconds,
+                "cpu_seconds": self.cpu_seconds,
+                "memory_bytes": self.memory_bytes,
+                "max_file_bytes": self.max_file_bytes,
+                "max_source_bytes": 1_000_000,
+                "max_modules": 4096,
+            },
+            "namespaces": ["user", "pid", "network", "ipc", "uts"],
+            "network_access": False,
+        }
 
     def __call__(
         self,

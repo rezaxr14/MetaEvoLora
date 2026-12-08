@@ -126,6 +126,14 @@ class TeacherController:
         try:
             if self.operator_runner is None:
                 raise RuntimeError("operator execution disabled: configure an isolated operator runner")
+            describe_runner = getattr(self.operator_runner, "manifest", None)
+            if callable(describe_runner):
+                runner_manifest = describe_runner()
+                if not isinstance(runner_manifest, Mapping):
+                    raise TypeError("operator runner manifest must be a mapping")
+                # Keep the experiment log JSON-safe and finite before running code.
+                serialized_manifest = json.dumps(dict(runner_manifest), allow_nan=False)
+                result["sandbox"] = json.loads(serialized_manifest)
             runner_input = {
                 name: (np.array(a, copy=True), np.array(b, copy=True))
                 for name, (a, b) in factors.items()
