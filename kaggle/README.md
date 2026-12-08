@@ -38,6 +38,13 @@ subprocess wrapper and is suitable only for trusted commands, not untrusted
 agent or benchmark task code. Namespace support and the full reward-hacking
 audit must be confirmed on the target Kaggle image before evaluation.
 
+For a single command-level attempt, `src.evaluation.evaluate_task` connects
+the runner to an atomic `RolloutTrace` and `ExperimentBudget`. It counts an
+`environment_rollouts` unit when an agent command is attempted and an
+`evaluation_episodes` unit only when verifier execution starts. It does not
+estimate tokens, GPU time, training updates, or teacher usage; those counters
+must be populated by the eventual model/tool integration from measured data.
+
 Keep experiment outputs under `/kaggle/working` so they can be downloaded or
 saved from the notebook after a session. Treat `/kaggle/temp` and other scratch
 locations as ephemeral. Do not install a new Torch build until the preflight
