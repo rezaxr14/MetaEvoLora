@@ -8,6 +8,7 @@ import json
 import os
 import re
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Mapping
 
@@ -177,7 +178,13 @@ class RunBudgetLedger:
         self._touch_and_write()
         return deepcopy(entry)
 
-    def begin_task(self, task_id: str, trace_path: Path) -> ExperimentBudget:
+    def begin_task(
+        self,
+        task_id: str,
+        trace_path: Path,
+        *,
+        protected_roots: Sequence[Path],
+    ) -> ExperimentBudget:
         """Persist task intent and return an isolated budget for evaluate_task."""
         if self._pending is not None:
             raise RuntimeError("a task is pending reconciliation; reconcile it before starting another")
@@ -188,6 +195,24 @@ class RunBudgetLedger:
         trace = self._path(trace_path)
         if trace.exists():
             raise FileExistsError(f"task trace already exists: {trace}")
+        if isinstance(protected_roots, (str, bytes)) or not isinstance(protected_roots, Sequence) or not protected_roots:
+            raise ValueError("protected_roots must list the task workspace and verifier harness")
+        roots = []
+        for root_path in protected_roots:
+            if not isinstance(root_path, Path):
+                raise TypeError("protected roots must be pathlib.Path objects")
+            try:
+                root = root_path.resolve(strict=True)
+            except (OSError, RuntimeError) as exc:
+                raise ValueError(f"protected root is unavailable: {root_path}") from exc
+            if not root.is_dir():
+                raise ValueError(f"protected root must be an existing directory: {root}")
+            roots.append(root)
+        for root in roots:
+            if root == self.path or root in self.path.parents:
+                raise ValueError(f"run ledger must be outside protected directory {root}")
+            if root == trace or root in trace.parents:
+                raise ValueError(f"task trace must be outside protected directory {root}")
         if any(entry.get("trace_path") == str(trace) for entry in self._entries):
             raise ValueError(f"trace path has already been recorded in this run: {trace}")
         if not self._can_charge(environment_rollouts=1):

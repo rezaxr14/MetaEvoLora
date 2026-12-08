@@ -115,6 +115,13 @@ def evaluate_task(
         raise TypeError("runner must be a BubblewrapTaskRunner")
     if not isinstance(trace_path, Path):
         raise TypeError("trace_path must be a pathlib.Path")
+    if not isinstance(worktree, Path) or not isinstance(verifier_harness, Path):
+        raise TypeError("worktree and verifier_harness must be pathlib.Path objects")
+    trace_path = trace_path.resolve(strict=False)
+    for protected_path in (worktree, verifier_harness):
+        protected_root = protected_path.resolve(strict=False)
+        if protected_root == trace_path or protected_root in trace_path.parents:
+            raise ValueError("trace_path must be outside the task workspace and verifier harness")
 
     budget = budget if budget is not None else ExperimentBudget()
     limits = budget_limits if budget_limits is not None else {}

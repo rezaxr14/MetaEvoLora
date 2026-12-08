@@ -88,7 +88,11 @@ ledger = RunBudgetLedger.create(
     run_id="pilot-seed0",
     limits={"environment_rollouts": 20, "evaluation_episodes": 20},
 )
-task_budget = ledger.begin_task("task-001", Path("/kaggle/working/run/task-001.json"))
+task_budget = ledger.begin_task(
+    "task-001",
+    Path("/kaggle/working/run/task-001.json"),
+    protected_roots=(worktree, verifier_harness),
+)
 try:
     # Call evaluate_task with the configured task arguments, plus:
     # budget=task_budget, budget_limits=ledger.limits
@@ -110,8 +114,9 @@ Before analysis, `verify_trace_receipts()` checks the recorded trace hashes. If
 the task trace exists, its checked counter delta is committed
 once; if no trace exists, the pending task is cleared because `evaluate_task`
 writes its initial charged checkpoint before launching a command. The ledger
-allows only one pending task, so this interface deliberately serializes task
-attempts. Use `charge_external(reason=..., ...)` for measured training or
+requires the ledger and traces to stay outside the writable task workspace
+and verifier harness. It allows only one pending task, so this interface
+deliberately serializes task attempts. Use `charge_external(reason=..., ...)` for measured training or
 teacher costs between tasks; never estimate counters this command path cannot
 observe. Preserve the ledger and every referenced trace together. The ledger
 supports one controlling process and makes no concurrency guarantee for
