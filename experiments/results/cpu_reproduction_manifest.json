@@ -8,7 +8,7 @@
     "cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex (run BibTeX and LaTeX again to resolve references)",
     "python -B -m src.orchestration.cpu_reproduction_manifest"
   ],
-  "created_at_utc": "2026-12-08T20:17:40.127788+00:00",
+  "created_at_utc": "2026-12-08T20:19:50.974466+00:00",
   "experiment_scope": {
     "basis_condition_sweep": {
       "condition_numbers": [
@@ -155,8 +155,8 @@
       "size_bytes": 14439
     },
     "src/evaluation/session.py": {
-      "sha256": "cbd5be330a69deba9c7f61a90322fafdc7992cb22679bde652f138d66006684d",
-      "size_bytes": 5933
+      "sha256": "1ca732db0c4701a9c9454c45bf603ecdab9944f8e0b440832b49956ff06fdb1e",
+      "size_bytes": 6167
     },
     "src/orchestration/basis_condition_sweep.py": {
       "sha256": "2fe4b9202286628ba5d91fbe5e7f95cc42c9ac429808a7ba77672d1ccd46217a",
@@ -188,6 +188,6 @@
     "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
   },
   "schema_version": 1,
-  "source_commit": "e68c1906942474cf2d033c7f111e23dd9d6ffcfa",
+  "source_commit": "bbeae5f75da8e31a70aca20ac84671e9d0a0ac46",
   "working_tree_clean_before_manifest": true
 }
