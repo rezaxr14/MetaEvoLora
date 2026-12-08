@@ -67,7 +67,7 @@ Updated 2026-12-08.
 
 - Verify the full text-backbone module inventory programmatically when Transformers and the checkpoint are available.
 - Audit dataset schemas, provenance, licenses, and repository-disjoint splits.
-- Connect the optional CPU Torch and Transformers stack if it can be installed without CUDA packages.
+- Confirm a reproducible CPU-only Torch/Transformers workflow for model inspection. Torch 2.15.0+cpu is currently installed in a disposable `/tmp` virtual environment; the project's default interpreter remains lightweight, and Transformers/PEFT plus the target Qwen config are not available there.
 - Run the new preflight first when Kaggle becomes available, then pin packages to its preinstalled CUDA/PyTorch image.
 - Materialize only the small SFT pilot after schema and overlap checks.
 - Implement the agent harness and controlled evaluation runner.
