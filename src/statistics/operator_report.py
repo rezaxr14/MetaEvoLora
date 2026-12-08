@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -11,17 +12,69 @@ from pathlib import Path
 from .bootstrap import bootstrap_mean_ci, paired_bootstrap
 
 
+_REQUIRED_COLUMNS = {
+    "seed",
+    "family",
+    "operator",
+    "improvement",
+    "retention",
+    "elapsed_seconds",
+}
+_FAMILIES = {"mutation", "crossover"}
+
+
 def render(path: Path, *, bootstrap_samples: int = 5000, seed: int = 2026) -> str:
     grouped: dict[str, list[dict[str, float | str]]] = defaultdict(list)
+    seen_pairs: set[tuple[int, str]] = set()
+    operator_families: dict[str, str] = {}
     with path.open(newline="", encoding="utf-8") as stream:
-        for row in csv.DictReader(stream):
+        reader = csv.DictReader(stream)
+        if reader.fieldnames is None:
+            raise ValueError(f"{path}: missing CSV header")
+        if len(reader.fieldnames) != len(set(reader.fieldnames)):
+            raise ValueError(f"{path}: duplicate CSV column names")
+        missing = _REQUIRED_COLUMNS.difference(reader.fieldnames)
+        if missing:
+            raise ValueError(f"{path}: missing required columns: {', '.join(sorted(missing))}")
+        for line_number, row in enumerate(reader, start=2):
+            if None in row or any(row.get(name) is None for name in _REQUIRED_COLUMNS):
+                raise ValueError(f"{path}:{line_number}: malformed CSV row")
+            try:
+                row_seed = int(row["seed"])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{path}:{line_number}: seed must be an integer") from exc
+            if row_seed < 0:
+                raise ValueError(f"{path}:{line_number}: seed cannot be negative")
+            family = row["family"]
+            operator = row["operator"]
+            if family not in _FAMILIES:
+                raise ValueError(f"{path}:{line_number}: unknown operator family {family!r}")
+            if not operator:
+                raise ValueError(f"{path}:{line_number}: operator name cannot be empty")
+            pair = (row_seed, operator)
+            if pair in seen_pairs:
+                raise ValueError(f"{path}:{line_number}: duplicate seed/operator pair {pair!r}")
+            seen_pairs.add(pair)
+            previous_family = operator_families.setdefault(operator, family)
+            if previous_family != family:
+                raise ValueError(f"{path}:{line_number}: operator {operator!r} appears in multiple families")
+            try:
+                improvement = float(row["improvement"])
+                retention = float(row["retention"])
+                elapsed_seconds = float(row["elapsed_seconds"])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{path}:{line_number}: metrics must be numeric") from exc
+            if not all(math.isfinite(value) for value in (improvement, retention, elapsed_seconds)):
+                raise ValueError(f"{path}:{line_number}: metrics must be finite")
+            if elapsed_seconds < 0:
+                raise ValueError(f"{path}:{line_number}: elapsed_seconds cannot be negative")
             grouped[row["operator"]].append(
                 {
-                    "seed": int(row["seed"]),
-                    "family": row["family"],
-                    "improvement": float(row["improvement"]),
-                    "retention": float(row["retention"]),
-                    "elapsed_seconds": float(row["elapsed_seconds"]),
+                    "seed": row_seed,
+                    "family": family,
+                    "improvement": improvement,
+                    "retention": retention,
+                    "elapsed_seconds": elapsed_seconds,
                 }
             )
     if not grouped:

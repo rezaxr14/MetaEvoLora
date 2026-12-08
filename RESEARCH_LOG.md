@@ -56,3 +56,4 @@
 - Added early validation and integer normalization for synthetic adapter shape dimensions and seeds.
 - Hardened adapter container checks and archive insertion so malformed generations or invalid fitness values cannot enter synthetic result records.
 - Corrected layer-selective mutation so `fraction=0` selects no modules and leaves all factor tensors unchanged.
+- Hardened benchmark report ingestion so duplicate seed/operator rows can no longer silently overwrite paired-comparison values.
