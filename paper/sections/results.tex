@@ -7,21 +7,30 @@ Factor interpolation improved the synthetic target-distance objective on all 50 
 
 In a separate 1,000-seed invariance experiment, equivalent orthogonal reparameterizations of parent factors produced mean effective offspring differences of $9.1769\times10^{-3}$ for direct factor interpolation and $1.5187\times10^{-9}$ for effective-weight/SVD interpolation. The latter maximum was $1.8945\times10^{-8}$, consistent with floating-point discrepancy in this test. The diagnostic demonstrates that direct factor interpolation is representation dependent in the tested setting, while the tested effective/SVD implementations are numerically invariant under the sampled transformations. It does not establish that effective-weight operators preserve useful knowledge or improve coding behavior.
 
-\begin{table}[ht]
-\centering\small
-\caption{Selected synthetic 50-seed target-distance results. Improvement is defined by the benchmark as parent baseline distance minus offspring distance; positive values are better for this synthetic objective. Intervals are descriptive and unadjusted.}
-\label{tab:cpu}
-\begin{tabular}{lrrr}
+\begin{longtable}{p{2.25cm}p{1.25cm}r r p{3.5cm} c r}
+\caption{All fixed operators in the synthetic 50-seed target-distance benchmark. Positive improvement is better for this synthetic objective. Intervals are percentile bootstrap 95\% intervals over seeds and are unadjusted. Retention is normalized distance from the parent, not retained model capability.}\label{tab:cpu}\tabularnewline
 \toprule
-Operator & Mean improvement & 95\% bootstrap interval & Positive seeds \\
+Operator & Family & Seeds & Mean change & 95\% interval & Positive & Retention \tabularnewline
 \midrule
-Factor interpolation & $4.78657\times10^{-7}$ & $[4.51848,5.04813]\times10^{-7}$ & 50/50 \\
-Effective interpolation & $3.54366\times10^{-7}$ & $[3.31107,3.77284]\times10^{-7}$ & 50/50 \\
-SVD subspace & $3.54366\times10^{-7}$ & $[3.30260,3.76839]\times10^{-7}$ & 50/50 \\
-Extrapolative crossover & $-3.31993\times10^{-6}$ & $[-3.48164,-3.16239]\times10^{-6}$ & 0/50 \\
+\endfirsthead
+\toprule
+Operator & Family & Seeds & Mean change & 95\% interval & Positive & Retention \tabularnewline
+\midrule
+\endhead
+Gaussian & Mutation & 50 & $-3.55808\times10^{-7}$ & $[-3.87338,-3.25728]\times10^{-7}$ & 0\% & 0.714319 \tabularnewline
+Layer-selective & Mutation & 50 & $-1.13081\times10^{-7}$ & $[-1.29156,-0.97511]\times10^{-7}$ & 2\% & 0.908261 \tabularnewline
+Component masking & Mutation & 50 & $2.00064\times10^{-7}$ & $[1.72488,2.30236]\times10^{-7}$ & 100\% & 0.845809 \tabularnewline
+SVD singular value & Mutation & 50 & $4.26866\times10^{-10}$ & $[-8.81201,16.5463]\times10^{-10}$ & 56\% & 0.999951 \tabularnewline
+Subspace rotation & Mutation & 50 & $-3.55808\times10^{-7}$ & $[-3.87610,-3.24314]\times10^{-7}$ & 0\% & 0.714319 \tabularnewline
+Adaptive magnitude & Mutation & 50 & $-2.44942\times10^{-10}$ & $[-8.57912,3.62056]\times10^{-10}$ & 44\% & 0.999795 \tabularnewline
+Factor interpolation & Crossover & 50 & $4.78657\times10^{-7}$ & $[4.51848,5.04813]\times10^{-7}$ & 100\% & 0.629915 \tabularnewline
+Module selective & Crossover & 50 & $-2.21712\times10^{-10}$ & $[-3.26258,3.01012]\times10^{-8}$ & 44\% & 0.516443 \tabularnewline
+Effective interpolation & Crossover & 50 & $3.54366\times10^{-7}$ & $[3.31107,3.77284]\times10^{-7}$ & 100\% & 0.724986 \tabularnewline
+SVD subspace & Crossover & 50 & $3.54366\times10^{-7}$ & $[3.30260,3.76839]\times10^{-7}$ & 100\% & 0.724986 \tabularnewline
+DARE merge & Crossover & 50 & $2.18650\times10^{-8}$ & $[-0.69843,5.13649]\times10^{-8}$ & 60\% & 0.265926 \tabularnewline
+Extrapolative & Crossover & 50 & $-3.31993\times10^{-6}$ & $[-3.48164,-3.16239]\times10^{-6}$ & 0\% & 0.000000 \tabularnewline
 \bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
 
 The resumable synthetic pilot ran three generations with population size four. Its mean synthetic score was 0.009333 with zero-width interval at the reported resolution; this is a consequence of the toy setup and small run and carries no task-level interpretation. The complete CPU operator tables and figures are included in the review gallery and machine-readable CSV. Subspace-rotation mutation was approximately neutral relative to its paired Gaussian baseline in the target-distance diagnostic; other mutations had small positive mean differences in this synthetic setup. Full per-operator estimates, paired intervals, and retention/time fields are retained in \texttt{reports\_operator\_benchmark.md} and \texttt{paper/tables/cpu\_operator\_results.csv}.
 
