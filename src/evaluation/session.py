@@ -35,6 +35,46 @@ class TaskSessionResult:
         }
 
 
+def load_budget_from_trace(trace_path: Path) -> ExperimentBudget:
+    """Recover the latest cumulative budget checkpoint from a task trace.
+
+    This is intended for controller restart/accounting reconciliation. Older
+    traces without a persisted budget checkpoint fail explicitly instead of
+    silently resetting counters.
+    """
+    if not isinstance(trace_path, Path):
+        raise TypeError("trace_path must be a pathlib.Path")
+    try:
+        payload = json.loads(trace_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"could not read task trace: {exc}") from exc
+    if not isinstance(payload, Mapping) or not isinstance(payload.get("events"), list):
+        raise ValueError("task trace must contain an events list")
+
+    expected_fields = set(ExperimentBudget().to_dict())
+    recovered: ExperimentBudget | None = None
+    for index, event in enumerate(payload["events"]):
+        if not isinstance(event, Mapping):
+            raise ValueError(f"trace event {index} must be an object")
+        if "budget" not in event:
+            continue
+        snapshot = event["budget"]
+        if not isinstance(snapshot, Mapping) or set(snapshot) != expected_fields:
+            raise ValueError(f"trace event {index} has an incomplete or unknown budget schema")
+        try:
+            current = ExperimentBudget(**dict(snapshot))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"trace event {index} has an invalid budget snapshot: {exc}") from exc
+        if recovered is not None:
+            previous = recovered.to_dict()
+            if any(current.to_dict()[name] < previous[name] for name in expected_fields):
+                raise ValueError(f"trace event {index} decreases a cumulative budget counter")
+        recovered = current
+    if recovered is None:
+        raise ValueError("task trace contains no recoverable budget snapshot")
+    return recovered
+
+
 def _can_charge(
     budget: ExperimentBudget,
     limits: Mapping[str, int | float],

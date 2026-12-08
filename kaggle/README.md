@@ -44,6 +44,11 @@ the runner to an atomic `RolloutTrace` and `ExperimentBudget`. It counts an
 `evaluation_episodes` unit only when verifier execution starts. It does not
 estimate tokens, GPU time, training updates, or teacher usage; those counters
 must be populated by the eventual model/tool integration from measured data.
+After a controller restart, `src.evaluation.load_budget_from_trace(path)` can
+recover the latest cumulative budget snapshot from that task's trace. It
+rejects missing, malformed, or decreasing snapshots rather than resetting
+counters silently. The controller must still reconcile each task trace with
+its run-level state before scheduling another attempt.
 
 Keep experiment outputs under `/kaggle/working` so they can be downloaded or
 saved from the notebook after a session. Treat `/kaggle/temp` and other scratch
