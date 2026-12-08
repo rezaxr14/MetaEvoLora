@@ -54,7 +54,7 @@ def _validate_proportions(train: float, validation: float, test: float) -> dict[
             raise ValueError(f"{name} proportion must be finite and positive")
     if not math.isclose(sum(values.values()), 1.0, rel_tol=0, abs_tol=1e-9):
         raise ValueError("train, validation, and test proportions must sum to 1")
-    return values
+    return {name: float(value) for name, value in values.items()}
 
 
 def _assign_repositories(
@@ -130,15 +130,25 @@ def materialize_splits(
             name: (temporary / f"{name}.jsonl").open("w", encoding="utf-8", newline="\n")
             for name in (*SPLITS, "quarantine")
         }
+        row_index = (temporary / "row_assignments.jsonl").open("w", encoding="utf-8", newline="\n")
         try:
-            for _line_number, line, record in _iter_records(source):
-                repository = fingerprint(record).get("repo")
+            for line_number, line, record in _iter_records(source):
+                identity = fingerprint(record)
+                repository = identity.get("repo")
                 split = assignments.get(repository, "quarantine")
-                handles[split].write(line.rstrip("\r\n") + "\n")
+                normalized_line = line.rstrip("\r\n")
+                handles[split].write(normalized_line + "\n")
+                row_index.write(json.dumps({
+                    "input_line": line_number,
+                    "row_sha256": hashlib.sha256(normalized_line.encode("utf-8")).hexdigest(),
+                    "repository_sha256": identity["field_fingerprints"].get("repo"),
+                    "split": split,
+                }, sort_keys=True, allow_nan=False) + "\n")
                 counts[split] += 1
         finally:
             for stream in handles.values():
                 stream.close()
+            row_index.close()
 
         if _sha256_file(source) != input_digest:
             raise RuntimeError("input changed while split files were being generated")
@@ -157,11 +167,14 @@ def materialize_splits(
                     )
 
         file_hashes = {
-            f"{name}.jsonl": _sha256_file(temporary / f"{name}.jsonl")
-            for name in (*SPLITS, "quarantine")
+            filename: _sha256_file(temporary / filename)
+            for filename in (
+                *(f"{name}.jsonl" for name in (*SPLITS, "quarantine")),
+                "row_assignments.jsonl",
+            )
         }
         manifest = {
-            "schema_version": 1,
+            "schema_version": 2,
             "policy": "repository_disjoint_then_exact_task_commit_patch_disjoint",
             "input": {"name": source.name, "sha256": input_digest},
             "seed": int(seed),
@@ -176,6 +189,7 @@ def materialize_splits(
             "repository_assignments": dict(sorted(assignments.items())),
             "quarantine_reason": "repository identifier missing or unrecognized",
             "cross_split_exact_overlap_audits": overlap_audits,
+            "row_assignment_index": "row_assignments.jsonl",
             "file_sha256": file_hashes,
         }
         with (temporary / "manifest.json").open("w", encoding="utf-8", newline="\n") as stream:
