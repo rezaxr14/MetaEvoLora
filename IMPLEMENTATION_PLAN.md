@@ -14,6 +14,7 @@ PYTHONPATH=. python -m src.orchestration.basis_invariance --seeds 1000 --output 
 PYTHONPATH=. python -m src.orchestration.basis_condition_sweep --seeds 100 --output experiments/results/basis_condition_sweep.csv
 python paper/generate_tables.py
 python paper/generate_figures.py
+python paper/generate_todo_register.py
 cd paper && tectonic -X compile main.tex
 cd .. && python -B -m src.orchestration.cpu_reproduction_manifest
 ```
@@ -94,6 +95,7 @@ Required order:
 3. Include failed operators and negative results.
 4. Update the novelty audit if a newly found paper overlaps the proposed contribution.
 5. Replace synthetic results in `paper/main.tex` only after real held-out executable-task results exist.
+6. Regenerate `paper/todo_register.csv` with `python paper/generate_todo_register.py` after editing manuscript placeholders; use it to track remaining author, run, data, and audit fields.
 
 ## Current stopping condition
 

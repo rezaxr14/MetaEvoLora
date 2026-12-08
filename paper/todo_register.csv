@@ -1,0 +1,89 @@
+source_file,line,placeholder
+main.tex,27,"Author names, affiliations, and corresponding author contact"
+main.tex,28,Submission date
+sections/appendix_protocol.tex,47,status
+sections/appendix_protocol.tex,48,status
+sections/appendix_protocol.tex,49,status
+sections/appendix_protocol.tex,50,status
+sections/appendix_protocol.tex,51,status
+sections/appendix_protocol.tex,52,status
+sections/appendix_protocol.tex,53,status
+sections/appendix_protocol.tex,54,status
+sections/appendix_protocol.tex,55,status
+sections/appendix_protocol.tex,56,status
+sections/appendix_protocol.tex,57,status
+sections/appendix_protocol.tex,58,status
+sections/appendix_protocol.tex,59,status
+sections/appendix_protocol.tex,60,status
+sections/appendix_protocol.tex,61,status
+sections/appendix_protocol.tex,62,status
+sections/appendix_protocol.tex,63,status
+sections/appendix_protocol.tex,79,"insert completed proposal counts, validity rates, and lineage statistics"
+sections/appendix_protocol.tex,109,populate only after the audit pipeline runs on pinned source revisions
+sections/conclusion.tex,4,insert after all preregistered runs and audits are completed
+sections/data_evaluation.tex,5,fill from immutable dataset manifests and reviewed source licenses
+sections/data_evaluation.tex,20,insert frozen evaluation manifest and endpoint definitions
+sections/experimental_design.tex,40,insert analysis commit and prespecified comparison families
+sections/experimental_design.tex,46,"insert environment commit, exploit checklist, and audit disposition"
+sections/problem_method.tex,15,"insert pinned model revision, architecture manifest hash, module inventory and LoRA configuration"
+sections/related_work.tex,19,"replace provisional group-author entries with verified author lists, venue/status, and stable versions for the 2026 and under-review works"
+sections/results.tex,28,n
+sections/results.tex,28,n
+sections/results.tex,28,rate
+sections/results.tex,28,CI
+sections/results.tex,28,h
+sections/results.tex,29,n
+sections/results.tex,29,n
+sections/results.tex,29,rate
+sections/results.tex,29,CI
+sections/results.tex,29,h
+sections/results.tex,30,n
+sections/results.tex,30,n
+sections/results.tex,30,rate
+sections/results.tex,30,CI
+sections/results.tex,30,h
+sections/results.tex,31,n
+sections/results.tex,31,n
+sections/results.tex,31,rate
+sections/results.tex,31,CI
+sections/results.tex,31,h
+sections/results.tex,32,n
+sections/results.tex,32,n
+sections/results.tex,32,rate
+sections/results.tex,32,CI
+sections/results.tex,32,h
+sections/results.tex,33,n
+sections/results.tex,33,n
+sections/results.tex,33,rate
+sections/results.tex,33,CI
+sections/results.tex,33,h
+sections/results.tex,34,n
+sections/results.tex,34,n
+sections/results.tex,34,rate
+sections/results.tex,34,CI
+sections/results.tex,34,h
+sections/results.tex,35,n
+sections/results.tex,35,n
+sections/results.tex,35,rate
+sections/results.tex,35,CI
+sections/results.tex,35,h
+sections/results.tex,35,USD
+sections/results.tex,36,n
+sections/results.tex,36,n
+sections/results.tex,36,rate
+sections/results.tex,36,CI
+sections/results.tex,36,h
+sections/results.tex,36,USD
+sections/results.tex,37,n
+sections/results.tex,37,n
+sections/results.tex,37,rate
+sections/results.tex,37,CI
+sections/results.tex,37,h
+sections/results.tex,37,USD
+sections/results.tex,38,n
+sections/results.tex,38,n
+sections/results.tex,38,rate
+sections/results.tex,38,CI
+sections/results.tex,38,h
+sections/results.tex,38,USD
+sections/results.tex,44,insert after preregistered analysis is run

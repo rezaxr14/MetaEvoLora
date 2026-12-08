@@ -24,6 +24,7 @@ ARTIFACTS = (
     "src/orchestration/cpu_reproduction_manifest.py",
     "paper/generate_tables.py",
     "paper/generate_figures.py",
+    "paper/generate_todo_register.py",
     "paper/main.tex",
     "paper/sections/results.tex",
     "paper/sections/appendix_protocol.tex",
@@ -45,6 +46,7 @@ ARTIFACTS = (
     "research/novelty_audit.md",
     "research/related_work_matrix.csv",
     "paper/main.pdf",
+    "paper/todo_register.csv",
 )
 
 
