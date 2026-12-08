@@ -20,6 +20,8 @@ class OperatorReportTest(unittest.TestCase):
         self.assertIn("Positive seeds", report)
         self.assertIn("50%", report)
         self.assertIn("not adjusted", report)
+        self.assertIn("Paired comparisons within operator families", report)
+        self.assertIn("candidate minus baseline", report)
 
     def test_empty_benchmark_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
